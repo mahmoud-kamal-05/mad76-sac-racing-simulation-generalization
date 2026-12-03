@@ -1,0 +1,149 @@
+"""Stage 2 (one opponent) on several maps, started from a Stage-1 multi-map actor. Based on train2.py."""
+import argparse, csv, json, os, shutil, time
+import numpy as np
+import torch
+torch.set_num_threads(int(os.environ.get("TORCH_THREADS", "2")))
+import track as tk0
+from sac2 import SAC2
+from nstep import NStepReplay
+from ckpt import save_buffer, load_buffer, save_progress, load_progress
+from env_gen2 import MAD76GenEnvOpp
+from genlib import load_tracks, pick
+
+p = argparse.ArgumentParser()
+p.add_argument("--init-actor", required=True)
+p.add_argument("--train-maps", nargs="+", default=["mad76", "map4", "map6", "map2", "map8"])
+p.add_argument("--max-episodes", type=int, default=4000)
+p.add_argument("--max-steps", type=int, default=200)
+p.add_argument("--eval-every", type=int, default=128)
+p.add_argument("--eval-episodes", type=int, default=32)
+p.add_argument("--warm-solo-episodes", type=int, default=100)
+p.add_argument("--pretrain-updates", type=int, default=3000)
+p.add_argument("--init-alpha", type=float, default=0.02)
+p.add_argument("--n-step", type=int, default=6)
+p.add_argument("--seed", type=int, default=0)
+p.add_argument("--resume", action="store_true")
+p.add_argument("--out", required=True)
+p.add_argument("--val-maps", nargs="+", default=["newmap", "x5"])
+p.add_argument("--actor-lr", type=float, default=1e-5)
+p.add_argument("--p-hard", type=float, default=0.3)
+args = p.parse_args()
+OUT = args.out; os.makedirs(OUT, exist_ok=True)
+STATE, BUF, PROG = (os.path.join(OUT, n) for n in ("state.pt", "buffer.npz", "progress.json"))
+os.environ["EXTRA_MAPS"] = "1"; os.environ["EXTRA_X"] = "1"
+ALL = load_tracks(); tracks = pick(ALL, args.train_maps); vtracks = pick(ALL, args.val_maps); kref = tk0.kappa_max
+mk = lambda n, ph=0.3: MAD76GenEnvOpp(tracks, kref, use_s5=False, random_start=True, max_steps=args.max_steps, n_opp=n, p_hard=ph, v_range=(0.15, 0.40))
+env, eval_env = mk(1, args.p_hard), mk(1)
+val_env = MAD76GenEnvOpp(vtracks, kref, use_s5=False, random_start=True, max_steps=args.max_steps, n_opp=1, p_hard=0.3, v_range=(0.15, 0.40))
+agent = SAC2(gamma=0.992, tau=0.1, lr_critic=1e-3, lr_actor=args.actor_lr, seed=args.seed)
+buf = NStepReplay(100_000, 19, 2, args.n_step, 0.992, seed=args.seed)
+BATCH = 64
+print(f"train maps {[t.name for t in tracks]} | kappa_ref {kref:.1f} | s5 OFF | random start True | 1 opponent", flush=True)
+log, evals, best, steps, elapsed0, start_ep = [], [], -1e9, 0, 0.0, 1
+
+def trim(path, maxep):
+    rows = list(csv.reader(open(path)))
+    keep = [rows[0]] + [r for r in rows[1:] if int(r[0]) <= maxep]
+    with open(path, "w", newline="") as f: csv.writer(f).writerows(keep)
+
+if args.resume and os.path.exists(PROG):
+    agent.load_state(STATE); load_buffer(buf, BUF); pr = load_progress(PROG)
+    log, evals, best, steps, elapsed0, start_ep = pr["log"], pr["evals"], pr["best"], pr["steps"], pr["elapsed"], pr["episode"] + 1
+    for f_ in ("episodes.csv", "evals.csv"): trim(os.path.join(OUT, f_), pr["episode"])
+    print(f"RESUMED at episode {start_ep} | best eval so far {best:.1f} | steps {steps}", flush=True)
+else:
+    agent.load_actor(args.init_actor); agent.set_alpha(args.init_alpha)
+    print(f"starting from the actor {args.init_actor}", flush=True)
+    solo = mk(0)
+    for ep in range(args.warm_solo_episodes):
+        o, _ = solo.reset(seed=900_000 + ep)
+        while True:
+            a = agent.act(o); o2, r, te, tr, _ = solo.step(a); buf.add(o, a, r, o2, te, tr); o = o2
+            if te or tr: break
+    print(f"replay buffer filled with {buf.size} solo transitions; pre-training the critics ({args.pretrain_updates} updates)", flush=True)
+    for i in range(args.pretrain_updates):
+        l = agent.update_critics(buf.sample(BATCH))
+        if (i + 1) % 500 == 0: print(f"   critic pre-training {i+1}/{args.pretrain_updates}: loss {l:.3f}", flush=True)
+
+def open_csv(name, header):
+    path = os.path.join(OUT, name); new = (not os.path.exists(path)) or os.path.getsize(path) == 0
+    f = open(path, "a", newline=""); w = csv.writer(f)
+    if new: w.writerow(header); f.flush()
+    return f, w
+epf, epw = open_csv("episodes.csv", ["episode", "return", "steps", "ended", "rear_outside", "avg_speed", "end_s5", "opp_mode", "opp_v", "elapsed_s", "map"])
+evf, evw = open_csv("evals.csv", ["episode", "return", "collisions", "violations", "n_eval"])
+REC_PATH = os.path.join(OUT, "records.json")
+try: REC = json.load(open(REC_PATH))
+except Exception: REC = {}
+def save_rec():
+    with open(REC_PATH + ".tmp", "w") as f: json.dump(REC, f)
+    os.replace(REC_PATH + ".tmp", REC_PATH)
+
+def evaluate(n):
+    rets, col, vio = [], 0, 0
+    for i in range(n):
+        o, _ = eval_env.reset(seed=10_000 + i, options={"track": tracks[i % len(tracks)]}); R, c, v = 0.0, False, False
+        while True:
+            o, r, te, tr, inf = eval_env.step(agent.act(o, deterministic=True)); R += r; c |= inf["collision"]; v |= inf["rear_outside"]
+            if te or tr: break
+        rets.append(R); col += c; vio += v
+    return float(np.mean(rets)), col, vio
+
+def evaluate_val(n=16):
+    rets = []
+    for i in range(n):
+        o, _ = val_env.reset(seed=30_000 + i, options={"track": vtracks[i % len(vtracks)]}); R = 0.0
+        while True:
+            o, r, te, tr, inf = val_env.step(agent.act(o, deterministic=True)); R += r
+            if te or tr: break
+        rets.append(R)
+    return float(np.mean(rets))
+BV_PATH = os.path.join(OUT, "bestval.json")
+try: BV = json.load(open(BV_PATH))["best"]
+except Exception: BV = -1e9
+def checkpoint(ep):
+    agent.save_state(STATE); save_buffer(buf, BUF)
+    save_progress(PROG, episode=ep, log=log, evals=evals, best=best, steps=steps, elapsed=elapsed0 + time.time() - t0)
+
+def record_eval(ep, ev, c, v):
+    t, ch = time.time(), False
+    b = REC.get("best_return")
+    if b is None or ev > b["ret"]: REC["best_return"] = dict(ep=ep, ret=round(ev, 2), coll=c, viol=v, t=t); ch = True
+    f = c + v; cb = REC.get("best_clean")
+    if cb is None or f < cb["failures"] or (f == cb["failures"] and ev > cb["ret"]):
+        name = f"actor_clean_ep{ep}.pt"; agent.save(os.path.join(OUT, name)); shutil.copy2(os.path.join(OUT, name), os.path.join(OUT, "actor_best_clean.pt"))
+        REC["best_clean"] = dict(ep=ep, ret=round(ev, 2), coll=c, viol=v, failures=f, file=name, t=t); ch = True
+    if ch: save_rec()
+
+t0 = time.time(); st = {"alpha": float("nan")}
+for ep in range(start_ep, args.max_episodes + 1):
+    o, info0 = env.reset(seed=args.seed * 1_000_000 + ep); R, n, col, vio, spd = 0.0, 0, False, False, 0.0
+    op = env.opps[0]; om, ov = str(op.mode), float(op.v_ref)
+    while True:
+        a = agent.act(o); o2, r, te, tr, info = env.step(a)
+        buf.add(o, a, r, o2, te, tr); o = o2; R += r; n += 1; steps += 1; col |= info["collision"]; vio |= info["rear_outside"]; spd += info["speed"]
+        st = agent.update(buf.sample(BATCH))
+        if te or tr: break
+    log.append([ep, float(R), n, int(col), int(vio)])
+    ended = "collision" if (te and info["collision"]) else ("crash" if te else "timeout")
+    epw.writerow([ep, round(R, 2), n, ended, int(vio), round(spd / max(n, 1), 3), round(float(info["s5"]), 3), om, round(ov, 3), round(elapsed0 + time.time() - t0), info0["track"]]); epf.flush()
+    b = REC.get("best_episode")
+    if b is None or R > b["ret"]: REC["best_episode"] = dict(ep=ep, ret=round(R, 2), t=time.time()); save_rec()
+    if ep % 25 == 0:
+        w = log[-50:]
+        print(f"ep {ep:5d} | return {R:7.1f} | avg50 {np.mean([x[1] for x in w]):7.1f} | coll50 {np.mean([x[3] for x in w]):4.0%} | "
+              f"viol50 {np.mean([x[4] for x in w]):4.0%} | alpha {st['alpha']:.3f} | steps {steps} | {elapsed0 + time.time() - t0:.0f}s", flush=True)
+    if ep % args.eval_every == 0:
+        ev, c, v = evaluate(args.eval_episodes); evals.append([ep, ev])
+        print(f"  >>> EVALUATION after {ep} episodes: return {ev:.1f}   (target 95.0)", flush=True)
+        print(f"      evaluation details: collisions in {c}/{args.eval_episodes} episodes, rear-axle violations in {v}/{args.eval_episodes}", flush=True)
+        evw.writerow([ep, round(ev, 2), c, v, args.eval_episodes]); evf.flush(); record_eval(ep, ev, c, v)
+        vr = evaluate_val(); print(f"      validation ({args.val_maps}) return {vr:.1f}", flush=True)
+        with open(os.path.join(OUT, "val_evals.csv"), "a") as fv: fv.write(f"{ep},{vr:.3f}\n")
+        if vr > BV:
+            BV = vr; agent.save(os.path.join(OUT, "actor_bestval.pt")); json.dump({"best": BV, "ep": ep}, open(BV_PATH, "w"))
+        agent.save(os.path.join(OUT, f"actor_ep{ep}.pt"))
+        if ev > best: best = ev; agent.save(os.path.join(OUT, "actor_best.pt"))
+        checkpoint(ep)
+agent.save(os.path.join(OUT, "actor_last.pt")); checkpoint(args.max_episodes)
+print("saved", OUT, "| best evaluation return:", round(best, 1))

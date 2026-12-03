@@ -1,0 +1,39 @@
+import argparse, csv
+import numpy as np
+import track as tk0, dynamics as dy
+from sac import SAC
+from env_gen2 import MAD76GenEnvOpp
+from genlib import load_tracks
+ap = argparse.ArgumentParser()
+ap.add_argument("--actor", required=True); ap.add_argument("--maps", nargs="+", default=["all"])
+ap.add_argument("--starts", type=int, default=8); ap.add_argument("--csv", default=None)
+ap.add_argument("--no-opp", action="store_true", help="solo control (no opponent)")
+a = ap.parse_args()
+T = load_tracks(); names = [n for n in T if n != "mad76"] if a.maps == ["all"] else a.maps
+ag = SAC(); ag.load_actor(a.actor)
+print(f"actor {a.actor} | s5 OFF | kappa_ref {tk0.kappa_max:.1f} | {a.starts} starts per map | opponents {0 if a.no_opp else 1}\n")
+print(f"{'map':8s} {'L [m]':>6s} {'laps done':>10s} {'collisions':>11s} {'left track':>11s} {'rear out':>9s} {'lap frac':>9s} {'lap time':>9s}")
+rows, fr_all = [], []
+for n in names:
+    tk = T[n]; env = MAD76GenEnvOpp([tk], tk0.kappa_max, random_start=False, max_steps=int(tk.L * 160) + 200, n_opp=0 if a.no_opp else 1)
+    laps = cols = outs = rear = 0; fr = []; lt = []
+    for i in range(a.starts):
+        o, _ = env.reset(seed=20_000 + i, options={"track": tk, "s0": float(tk.L * i / a.starts)})
+        prog, prev, R_v, c, te_ = 0.0, env.s5, False, False, False; done = False
+        while True:
+            o, r, te, tr, inf = env.step(ag.act(o, deterministic=True))
+            prog += (inf["s5"] - prev + tk.L / 2) % tk.L - tk.L / 2; prev = inf["s5"]; R_v |= inf["rear_outside"]
+            if inf["collision"]: c = True
+            if prog >= tk.L: done = True; break
+            if te or tr: te_ = te; break
+        laps += done; cols += (c and not done); outs += (te_ and not c and not done); rear += R_v
+        fr.append(min(prog / tk.L, 1.0))
+        if done: lt.append(env.n * dy.Ts)
+    fr_all.append(np.mean(fr))
+    print(f"{n:8s} {tk.L:6.2f} {laps:>7d}/{a.starts:<2d} {cols:>8d}/{a.starts:<2d} {outs:>8d}/{a.starts:<2d} {rear:>6d}/{a.starts:<2d} {100*np.mean(fr):7.0f} % {np.mean(lt) if lt else float('nan'):7.1f} s")
+    rows.append([n, round(tk.L, 2), laps, cols, outs, rear, a.starts, round(float(np.mean(fr)), 3)])
+print(f"\nmean lap fraction over these {len(names)} maps: {100*np.mean(fr_all):.0f} %")
+if a.csv:
+    with open(a.csv, "w", newline="") as f:
+        w = csv.writer(f); w.writerow(["map", "L", "laps", "collisions", "left_track", "rear_out", "n", "mean_lap_frac"]); w.writerows(rows)
+    print("saved", a.csv)
