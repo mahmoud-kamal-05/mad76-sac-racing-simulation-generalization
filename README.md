@@ -1,2 +1,92 @@
-# mad76-sac-racing-simulation-generalization
-Soft Actor-Critic reinforcement learning for miniature robot car racing: simulation and generalization of the MAD76 paper (bachelor thesis)
+# Generalizing a SAC Racing Agent to Unseen Tracks (MAD76, 1:76 miniature cars)
+
+Bachelor thesis project, German International University (GIU), Faculty of Engineering.
+
+Learned driving policies for miniature autonomous cars are usually trained and tested on a single track. This project reproduces the **Soft Actor-Critic (SAC)** agent of the [MAD76](https://github.com/modbas/mad76) reference paper in simulation, then asks: **does the policy still drive track layouts it has never seen?** The answer for the unchanged policy is no, and a chain of one-change-at-a-time experiments fixes that.
+
+![All tracks compared](assets/images/maps_compare.png)
+
+## Key results
+
+**1. Reproduction (Stage 1, solo driving).** Over 50 simulated laps, lap times are 3.325–3.450 s with no violations, which falls inside the range reported for the real cars in the paper.
+
+**2. The unchanged policy does not generalize.** On seven new tracks it left the road within about one second and completed **0 of 56 drives** (mean lap fraction 14 %).
+
+**3. What fixed it.** One ingredient was changed at a time:
+
+| Change | Mean lap fraction on held-out tracks |
+|---|---|
+| Unchanged Stage 1 policy (baseline) | 14 % |
+| Remove the lap-position input (**A**) | 22–26 % |
+| + start each episode at a random position (**C**) | 50–74 % |
+| + train on five tracks (**B**) | **94–100 %** |
+
+With the last checkpoints of three seeds, experiment B completed all drives on each of **eight held-out tracks**, four of them procedurally generated.
+
+**4. Adding an opponent car.** The curriculum was extended with an opponent on several tracks in three attempts. The first learned the opponent task but lost generalization. The second kept it by selecting checkpoints on validation tracks. The third (two seeds) completed **33–38 of 48 laps** with an opponent on six held-out tracks, with the remaining failures caused by collisions.
+
+**Limitations (stated in the thesis):** one held-out track with sharp corners, single seeds for some experiments, and no physical experiments.
+
+## Media
+
+| | |
+|---|---|
+| ![Trajectories](assets/images/trajectories.png) | ![Laps overview](assets/images/laps_overview.png) |
+
+Videos: [`laps.mp4`](assets/videos/laps.mp4) · [`mad76_compare.mp4`](assets/videos/mad76_compare.mp4) · [`stage2_50laps.mp4`](assets/videos/stage2_50laps.mp4) · per-map comparisons in `assets/videos/`
+
+Live training dashboard:
+
+![Dashboard](assets/images/live-dashboard3.png)
+
+## Method in brief
+- **Simulator:** Python, with an identified vehicle model of the 1:76 MAD76 car (25 ms time step), Frenet-coordinate track representation, 19-input observation space.
+- **Agent:** SAC in PyTorch, 256-neuron hidden layers, trained on CPU only.
+- **Curriculum:** Stage 1 solo driving → Stage 2 one opponent → Stage 3 three opponents (reproduction); Stage 2 later extended to several maps.
+- **Evaluation:** protocol rules fixed before testing, fixed start positions and opponent seeds, deterministic actors, several seeds reported separately.
+
+### SAC hyperparameters
+| Parameter | Value | Parameter | Value |
+|---|---|---|---|
+| Time step | 25 ms | Replay buffer | 10⁵ steps |
+| Discount γ | 0.992 | Mini-batch | 64 |
+| Target smoothing τ | 0.1 | LR critics | 10⁻³ |
+| N-step look-ahead | 6 | LR actor | 10⁻⁴ |
+| Warm-start steps | 128 | LR α | 3·10⁻⁴ |
+| Episode length | 200 steps | Target entropy | −2 |
+
+One SAC update takes about 47 ms, so a run of 2,500–4,000 episodes takes roughly 9–20 hours on a CPU.
+
+## Reproducing the experiments
+
+```bash
+git clone https://github.com/mahmoud-kamal-05/mad76-sac-racing-simulation-generalization.git
+cd mad76-sac-racing-simulation-generalization
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+Training runs (from thesis Appendix A):
+
+| Run | Command |
+|---|---|
+| A | `python train_gen.py --train-maps mad76 --max-episodes 2500` |
+| C | `python train_gen_B.py --train-maps mad76 --random-start --max-episodes 4000 --seed 0` |
+| B (seeds 0,1,2) | `python train_gen_B.py --train-maps mad76 map4 map6 map2 map8 --random-start --max-episodes 4000 --seed S` |
+| Stage 2, attempt 3 | `python train_gen2.py --init-actor runs/gen_B/actor_last.pt --seed 0 --actor-lr 3e-5 --p-hard 0.5` |
+
+Evaluation:
+```bash
+python eval_gen.py --maps all
+python eval_gen2.py --maps all
+EXTRA_MAPS=1 EXTRA_X=1 python eval_gen.py --maps all
+```
+
+## References
+- F. Tränkle, *Partial end-to-end reinforcement learning of soft-actor-critic agents for miniature robot car racing*, 2026 European Control Conference (ECC), pp. 2136–2141.
+- F. Tränkle, [MAD76 GitHub repository](https://github.com/modbas/mad76), 2025.
+- T. Haarnoja et al., *Soft Actor-Critic Algorithms and Applications*, arXiv:1812.05905, 2018.
+
+## Author
+**Mahmoud Kamal** · [GitHub](https://github.com/mahmoud-kamal-05)
+Supervisors: Dr. Yasmine Zaghloul, Prof. Ansgar Meroth
