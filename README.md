@@ -66,21 +66,31 @@ python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-Training runs (from thesis Appendix A):
+Training runs (from thesis Appendix A). Each run writes its checkpoints and logs to `--out`:
 
 | Run | Command |
 |---|---|
-| A | `python train_gen.py --train-maps mad76 --max-episodes 2500` |
-| C | `python train_gen_B.py --train-maps mad76 --random-start --max-episodes 4000 --seed 0` |
-| B (seeds 0,1,2) | `python train_gen_B.py --train-maps mad76 map4 map6 map2 map8 --random-start --max-episodes 4000 --seed S` |
-| Stage 2, attempt 3 | `python train_gen2.py --init-actor runs/gen_B/actor_last.pt --seed 0 --actor-lr 3e-5 --p-hard 0.5` |
+| A | `python train_gen.py --train-maps mad76 --max-episodes 2500 --out runs/gen_A` |
+| C | `python train_gen_B.py --train-maps mad76 --random-start --max-episodes 4000 --seed 0 --out runs/gen_C` |
+| B, seed 0 | `python train_gen_B.py --train-maps mad76 map4 map6 map2 map8 --random-start --max-episodes 4000 --seed 0 --out runs/gen_B` |
+| B, seeds 1 and 2 | same command with `--seed 1 --out runs/gen_B_s1` and `--seed 2 --out runs/gen_B_s2` |
+| Stage 2, attempt 3 | `python train_gen2.py --init-actor runs/gen_B/actor_last.pt --seed 0 --actor-lr 3e-5 --p-hard 0.5 --out runs/gen2_v3` |
 
-Evaluation:
+Evaluation of a trained actor on held-out tracks, solo and with one opponent:
 ```bash
-python eval_gen.py --maps all
-python eval_gen2.py --maps all
-EXTRA_MAPS=1 EXTRA_X=1 python eval_gen.py --maps all
+python eval_gen.py --actor runs/gen_B/actor_last.pt --maps all
+python eval_gen2.py --actor runs/gen_B/actor_last.pt --maps all
 ```
+`eval_gen.py` also drives the MAD76 training track; `eval_gen2.py` skips it. Use `--use-s5` only for actors that were trained with the lap-position input (the Stage 1 baseline). The extra held-out maps (`newmap` and the generated tracks) are loaded by setting `EXTRA_MAPS=1 EXTRA_X=1` before the evaluation command.
+
+## Repository layout
+- `train_gen.py`, `train_gen_B.py`, `train_gen2.py`: training (experiments A, B/C and Stage 2)
+- `eval_gen.py`, `eval_gen2.py`: held-out evaluation (solo and with opponent)
+- `env*.py`, `sac*.py`, `track*.py`, `dynamics.py`, `genlib.py`, `opponents.py`: simulator, SAC agent and track code
+- `data/`: MAD76 track and map parameters
+- `tools/`: procedural track generator
+- `live_dashboard.py`: live training dashboard
+- `assets/`: result images and videos
 
 ## References
 - F. Tränkle, *Partial end-to-end reinforcement learning of soft-actor-critic agents for miniature robot car racing*, 2026 European Control Conference (ECC), pp. 2136–2141.
