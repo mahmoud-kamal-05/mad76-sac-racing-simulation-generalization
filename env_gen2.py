@@ -58,9 +58,10 @@ class OppG:
 
 class MAD76GenEnvOpp(MAD76GenEnv):
     def __init__(self, tracks, kappa_ref, use_s5=False, random_start=True, max_steps=200,
-                 n_opp=1, p_hard=0.3, v_range=(0.15, 0.40)):
+                 n_opp=1, p_hard=0.3, v_range=(0.15, 0.40), near_prob=0.0):
         super().__init__(tracks, kappa_ref, use_s5=use_s5, random_start=random_start, max_steps=max_steps)
         self.n_opp, self.p_hard, self.v_range = n_opp, p_hard, v_range
+        self.near_prob = near_prob
         self.opps = []
 
     def _place(self, o, s5):
@@ -78,7 +79,8 @@ class MAD76GenEnvOpp(MAD76GenEnv):
         self.opps = []
         obs, info = super().reset(seed=seed, options=options)
         rng, L = self.np_random, self.tk.L
-        ahead = float(rng.uniform(0.25, min(1.2, 0.5 * L)))
+        hi = min(1.2, 0.5 * L)
+        ahead = float(rng.uniform(0.25, min(0.6, hi))) if (self.near_prob > 0 and rng.random() < self.near_prob) else float(rng.uniform(0.25, hi))
         for _ in range(self.n_opp):
             o = OppG(rng); self._place(o, (self.s5 + ahead) % L); self.opps.append(o)
             ahead += float(rng.uniform(0.3, 0.5))
