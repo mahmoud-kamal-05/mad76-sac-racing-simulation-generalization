@@ -25,7 +25,7 @@ With the last checkpoints of three seeds, experiment B completed all drives on e
 
 **4. Adding an opponent car.** The curriculum was extended with an opponent on several tracks in four attempts. The first learned the opponent task but lost generalization. The second kept it by selecting checkpoints on validation tracks. The third (three seeds) completed **29–40 of 48 laps** with an opponent on six held-out tracks. The fourth (closer opponents in training, checkpoint chosen on 48 validation drives) completed **35–36 of 48**. The remaining failures are collisions; no attempt reached 48 of 48, while the solo control stayed at 48 of 48.
 
-**5. Safety filter (in progress).** A rule-based filter on top of the learned policy lowers the throttle when an opponent within the 0.30 m sensing range is in the car's path. It never steers. Its settings are chosen on the two validation tracks only, and it is then tested once on the six held-out tracks, reported with and without the filter.
+**5. Safety filter.** A rule-based filter on top of the learned policy lowers the throttle when an opponent within the 0.30 m sensing range is in the car's path; it never steers. Six settings were compared on the two validation tracks only (64 drives); the selected one (time gap 0.3 s, lateral width 0.055 m) was then tested once on the six held-out tracks. With the filter the attempt-4 actor completed **41 of 48 laps** (85.4 %) instead of 35, collisions fell from 13 to 7, and the solo control stayed at 48 of 48. Side contacts and the collisions on the sharp map7 remained, so 48 of 48 was not reached.
 
 **Limitations (stated in the thesis):** one held-out track with sharp corners, single seeds for some experiments, and no physical experiments.
 
