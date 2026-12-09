@@ -8,9 +8,16 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--actor", required=True); ap.add_argument("--maps", nargs="+", default=["all"])
 ap.add_argument("--starts", type=int, default=8); ap.add_argument("--csv", default=None)
 ap.add_argument("--no-opp", action="store_true", help="solo control (no opponent)")
+ap.add_argument("--headway", type=float, default=0.0, help="safety filter time gap in s (0 = filter off)")
+ap.add_argument("--lat", type=float, default=0.035, help="safety filter lateral width in m")
 a = ap.parse_args()
 T = load_tracks(); names = [n for n in T if n != "mad76"] if a.maps == ["all"] else a.maps
 ag = SAC(); ag.load_actor(a.actor)
+SH = None
+if a.headway > 0:
+    from shield import Shield
+    SH = Shield(headway=a.headway, lat=a.lat)
+print("safety filter:", "off" if SH is None else f"on, headway {a.headway} s, lateral {a.lat} m")
 print(f"actor {a.actor} | s5 OFF | kappa_ref {tk0.kappa_max:.1f} | {a.starts} starts per map | opponents {0 if a.no_opp else 1}\n")
 print(f"{'map':8s} {'L [m]':>6s} {'laps done':>10s} {'collisions':>11s} {'left track':>11s} {'rear out':>9s} {'lap frac':>9s} {'lap time':>9s}")
 rows, fr_all = [], []
@@ -21,7 +28,9 @@ for n in names:
         o, _ = env.reset(seed=20_000 + i, options={"track": tk, "s0": float(tk.L * i / a.starts)})
         prog, prev, R_v, c, te_ = 0.0, env.s5, False, False, False; done = False
         while True:
-            o, r, te, tr, inf = env.step(ag.act(o, deterministic=True))
+            act = ag.act(o, deterministic=True)
+            if SH is not None: act = SH.filter(env, act)
+            o, r, te, tr, inf = env.step(act)
             prog += (inf["s5"] - prev + tk.L / 2) % tk.L - tk.L / 2; prev = inf["s5"]; R_v |= inf["rear_outside"]
             if inf["collision"]: c = True
             if prog >= tk.L: done = True; break
