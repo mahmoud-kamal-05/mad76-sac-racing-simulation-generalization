@@ -99,7 +99,7 @@ python eval_gen2.py --actor runs/gen_B/actor_last.pt --maps all
 - `results/`: summaries of the diagnostic and test runs
 - `env*.py`, `sac*.py`, `track*.py`, `dynamics.py`, `genlib.py`, `opponents.py`: simulator, SAC agent and track code
 - `data/`: MAD76 track and map parameters
-- `tools/`: procedural track generator
+- `tools/`: procedural track generator; `tools/make_maps_figure.py` draws all maps coloured by their role (training, validation, test)
 - `live_dashboard.py`: live training dashboard
 - `assets/`: result images and videos
 
