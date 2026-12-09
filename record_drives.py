@@ -1,0 +1,69 @@
+"""record_drives.py - drive a whole evaluation set again and save every drive step by step (CSV),
+so that every drive can be rendered as a video later with render_drives.py.
+The drives are deterministic, so they are identical to those of diag_g2.py / eval_gen2.py."""
+import argparse, csv, os
+import numpy as np
+import track as tk0, dynamics as dy
+from sac import SAC
+from env_gen2 import MAD76GenEnvOpp
+from genlib import load_tracks
+from shield import Shield
+
+SETS = {"val": (["newmap", "x5"], 32, 40000),                                   # collision diagnostic
+        "test": (["map3", "map5", "map7", "x6", "z1", "z8"], 8, 20000),          # held-out test (eval_gen2.py)
+        "train": (["map2", "map4", "map6", "map8"], 8, 20000)}                   # training maps (eval_gen2.py)
+ap = argparse.ArgumentParser()
+ap.add_argument("--actor", default="runs/gen2_v4/actor_bestval.pt")
+ap.add_argument("--set", choices=list(SETS), default="val")
+ap.add_argument("--headway", type=float, nargs="+", default=[0.0], help="0 = no filter")
+ap.add_argument("--lat", type=float, default=0.035)
+ap.add_argument("--no-opp", action="store_true", help="solo control")
+ap.add_argument("--out", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "media", "drives"))
+a = ap.parse_args()
+maps, n_drives, seed0 = SETS[a.set]
+T = load_tracks(); ag = SAC(); ag.load_actor(a.actor)
+actor_tag = os.path.basename(os.path.dirname(a.actor)) + "_" + os.path.splitext(os.path.basename(a.actor))[0]
+HEAD = ["t_s", "ego_x", "ego_y", "ego_yaw", "ego_v", "throttle_actor", "throttle_applied", "steering", "filter_braking",
+        "opp_x", "opp_y", "opp_yaw", "opp_v", "gap_ds", "lateral", "opp_lane_change", "lap_frac"]
+for hw in a.headway:
+    sh = Shield(headway=hw, lat=a.lat) if hw > 0 else None
+    ftag = "solo" if a.no_opp else ("nofilter" if not sh else f"filter_hw{hw:.1f}_lat{a.lat:.3f}")
+    d = os.path.join(a.out, actor_tag, a.set, ftag); os.makedirs(d, exist_ok=True)
+    index, tot = [], {}
+    for n in maps:
+        tk = T[n]
+        env = MAD76GenEnvOpp([tk], tk0.kappa_max, random_start=False, max_steps=int(tk.L * 160) + 200, n_opp=0 if a.no_opp else 1)
+        for i in range(n_drives):
+            o, _ = env.reset(seed=seed0 + i, options={"track": tk, "s0": float(tk.L * i / n_drives)})
+            op = env.opps[0] if env.opps else None
+            mode = "none" if op is None else ("stand" if op.mode == "stand" else ("crawl" if op.v_ref < 0.15 else "normal"))
+            prog, prev, rows, result, nb = 0.0, env.s5, [], "timeout", 0
+            while True:
+                raw = np.asarray(ag.act(o, deterministic=True), np.float32).reshape(2)
+                act = sh.filter(env, raw) if sh else raw
+                br = int(sh is not None and act[0] < raw[0] - 1e-6); nb += br
+                o, r, te, tr, inf = env.step(act)
+                prog += (inf["s5"] - prev + tk.L / 2) % tk.L - tk.L / 2; prev = inf["s5"]
+                if op is not None:
+                    so, s3o, _ = tk.frenet(op.x[1:3], op.x[3]); ds = (so - env.s5 + tk.L / 2) % tk.L - tk.L / 2
+                    oppv = [round(float(op.x[1]), 4), round(float(op.x[2]), 4), round(float(op.x[3]), 4), round(float(op.x[0]), 3),
+                            round(float(ds), 3), round(float(s3o - env.s3), 3), int(op.w < 1.0)]
+                else:
+                    oppv = ["", "", "", "", "", "", 0]
+                rows.append([round(env.n * dy.Ts, 3), round(float(env.x[1]), 4), round(float(env.x[2]), 4), round(float(env.x[3]), 4),
+                             round(float(env.x[0]), 3), round(float(raw[0]), 3), round(float(act[0]), 3), round(float(act[1]), 3), br]
+                            + oppv + [round(prog / tk.L, 4)])
+                if inf["collision"]: result = "collision"; break
+                if prog >= tk.L: result = "lap"; break
+                if te: result = "left_road"; break
+                if tr: break
+            with open(os.path.join(d, f"{n}_drive{i:02d}.csv"), "w", newline="") as f:
+                w = csv.writer(f); w.writerow(HEAD); w.writerows(rows)
+            index.append([n, i, n_drives, seed0 + i, mode, round(float(op.v_ref), 3) if op is not None else "", result,
+                          round(env.n * dy.Ts, 2), round(min(prog / tk.L, 1.0), 3), nb])
+            tot[result] = tot.get(result, 0) + 1
+    with open(os.path.join(d, "index.csv"), "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["map", "drive", "drives_per_map", "seed", "opponent", "opp_v_ref", "result", "time_s", "lap_frac", "filter_steps"])
+        w.writerows(index)
+    print(f"{actor_tag} | {a.set} | {ftag}: {len(index)} drives | " + ", ".join(f"{k} {v}" for k, v in sorted(tot.items())) + f" | saved in {d}", flush=True)

@@ -23,7 +23,9 @@ Learned driving policies for miniature autonomous cars are usually trained and t
 
 With the last checkpoints of three seeds, experiment B completed all drives on each of **eight held-out tracks**, four of them procedurally generated.
 
-**4. Adding an opponent car.** The curriculum was extended with an opponent on several tracks in three attempts. The first learned the opponent task but lost generalization. The second kept it by selecting checkpoints on validation tracks. The third (two seeds) completed **33–38 of 48 laps** with an opponent on six held-out tracks, with the remaining failures caused by collisions.
+**4. Adding an opponent car.** The curriculum was extended with an opponent on several tracks in four attempts. The first learned the opponent task but lost generalization. The second kept it by selecting checkpoints on validation tracks. The third (three seeds) completed **29–40 of 48 laps** with an opponent on six held-out tracks. The fourth (closer opponents in training, checkpoint chosen on 48 validation drives) completed **35–36 of 48**. The remaining failures are collisions; no attempt reached 48 of 48, while the solo control stayed at 48 of 48.
+
+**5. Safety filter (in progress).** A rule-based filter on top of the learned policy lowers the throttle when an opponent within the 0.30 m sensing range is in the car's path. It never steers. Its settings are chosen on the two validation tracks only, and it is then tested once on the six held-out tracks, reported with and without the filter.
 
 **Limitations (stated in the thesis):** one held-out track with sharp corners, single seeds for some experiments, and no physical experiments.
 
@@ -75,6 +77,7 @@ Training runs (from thesis Appendix A). Each run writes its checkpoints and logs
 | B, seed 0 | `python train_gen_B.py --train-maps mad76 map4 map6 map2 map8 --random-start --max-episodes 4000 --seed 0 --out runs/gen_B` |
 | B, seeds 1 and 2 | same command with `--seed 1 --out runs/gen_B_s1` and `--seed 2 --out runs/gen_B_s2` |
 | Stage 2, attempt 3 | `python train_gen2.py --init-actor runs/gen_B/actor_last.pt --seed 0 --actor-lr 3e-5 --p-hard 0.5 --out runs/gen2_v3` |
+| Stage 2, attempt 4 | `python train_gen2.py --init-actor runs/gen_B/actor_last.pt --seed 0 --actor-lr 3e-5 --p-hard 0.5 --near-prob 0.5 --val-drives 48 --out runs/gen2_v4` |
 
 Evaluation of a trained actor on held-out tracks, solo and with one opponent:
 ```bash
@@ -86,6 +89,12 @@ python eval_gen2.py --actor runs/gen_B/actor_last.pt --maps all
 ## Repository layout
 - `train_gen.py`, `train_gen_B.py`, `train_gen2.py`: training (experiments A, B/C and Stage 2)
 - `eval_gen.py`, `eval_gen2.py`: held-out evaluation (solo and with opponent)
+- `shield.py`: rule-based safety filter (throttle only) on top of a trained actor
+- `diag_g2.py`: collision analysis on the validation tracks, with or without the filter
+- `view_drive.py`: watch (and optionally save) one drive live
+- `record_drives.py`, `render_drives.py`: record every drive of an evaluation set step by step, then render videos from the recordings
+- `save_crash_drives.py`: save every collision of a diagnostic run as a video, without and with the filter
+- `results/`: summaries of the diagnostic and test runs
 - `env*.py`, `sac*.py`, `track*.py`, `dynamics.py`, `genlib.py`, `opponents.py`: simulator, SAC agent and track code
 - `data/`: MAD76 track and map parameters
 - `tools/`: procedural track generator

@@ -232,3 +232,6 @@ __pycache__/
 runs/
 logs/
 *.ckpt
+
+# Recorded drives and videos (large, kept locally)
+media/
