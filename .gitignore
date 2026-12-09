@@ -236,3 +236,5 @@ logs/
 # Recorded drives and videos (large, kept locally)
 media/
 figures/series/
+thesis_media/
+thesis_media.zip
