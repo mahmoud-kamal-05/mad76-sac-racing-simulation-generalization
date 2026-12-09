@@ -94,6 +94,7 @@ python eval_gen2.py --actor runs/gen_B/actor_last.pt --maps all
 - `view_drive.py`: watch (and optionally save) one drive live
 - `record_drives.py`, `render_drives.py`: record every drive of an evaluation set step by step, then render videos from the recordings
 - `save_crash_drives.py`: save every collision of a diagnostic run as a video, without and with the filter
+- `make_series.py`: figure series (grid of checkpoint pictures or dashboard captures over training) for one run
 - `results/`: summaries of the diagnostic and test runs
 - `env*.py`, `sac*.py`, `track*.py`, `dynamics.py`, `genlib.py`, `opponents.py`: simulator, SAC agent and track code
 - `data/`: MAD76 track and map parameters
