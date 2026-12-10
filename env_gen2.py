@@ -58,17 +58,22 @@ class OppG:
 
 class MAD76GenEnvOpp(MAD76GenEnv):
     def __init__(self, tracks, kappa_ref, use_s5=False, random_start=True, max_steps=200,
-                 n_opp=1, p_hard=0.3, v_range=(0.15, 0.40), near_prob=0.0):
+                 n_opp=1, p_hard=0.3, v_range=(0.15, 0.40), near_prob=0.0,
+                 stand_frac=0.5, close_pen=0.0, close_T=0.6, close_lat=0.035, close_d0=0.10):
         super().__init__(tracks, kappa_ref, use_s5=use_s5, random_start=random_start, max_steps=max_steps)
         self.n_opp, self.p_hard, self.v_range = n_opp, p_hard, v_range
         self.near_prob = near_prob
+        # share of standing opponents among the hard ones (0.5 = original behaviour, same random draws)
+        self.stand_frac = stand_frac
+        # optional training-only penalty for closing in on an opponent in the own lane (0 = off)
+        self.close_pen, self.close_T, self.close_lat, self.close_d0 = close_pen, close_T, close_lat, close_d0
         self.opps = []
 
     def _place(self, o, s5):
         rng, tk = self.np_random, self.tk
         lane = LANES[int(rng.integers(len(LANES)))]
         if rng.random() < self.p_hard:
-            if rng.random() < 0.5:
+            if rng.random() < self.stand_frac:
                 o.reset(tk, s5, lane, 0.0, mode="stand", switching=False, yaw=float(rng.uniform(-np.pi, np.pi)))
             else:
                 o.reset(tk, s5, lane, float(rng.uniform(0.03, 0.12)), mode="follow", switching=True)
@@ -104,6 +109,22 @@ class MAD76GenEnvOpp(MAD76GenEnv):
         o[5:13] = np.clip(slots, -1.0, 1.0)
         return o
 
+    def _closing_penalty(self):
+        """0 .. close_pen: grows as the time to contact with an opponent ahead in the own lane drops below close_T."""
+        tk = self.tk; s5e, s3e, s4e = tk.frenet(self.x[1:3], self.x[3]); ve = float(self.x[0]) * np.cos(s4e); pen = 0.0
+        for op in self.opps:
+            s5o, s3o, s4o = tk.frenet(op.x[1:3], op.x[3])
+            ds = (s5o - s5e + tk.L / 2) % tk.L - tk.L / 2
+            if not (0.0 < ds < R_SENSE) or abs(s3o - s3e) > self.close_lat:
+                continue
+            vrel = ve - max(0.0, float(op.x[0]) * np.cos(s4o))
+            if vrel <= 1e-6:
+                continue
+            ttc = max(0.0, ds - self.close_d0) / vrel
+            if ttc < self.close_T:
+                pen = max(pen, self.close_pen * (1.0 - ttc / self.close_T))
+        return pen
+
     def step(self, action):
         tk = self.tk
         a = np.clip(np.asarray(action, dtype=np.float32).reshape(2), -1.0, 1.0)
@@ -124,6 +145,8 @@ class MAD76GenEnvOpp(MAD76GenEnv):
         else:
             reward = -2.0 if not ins[0] else ds / _dy.Ts
             term = not bool(ins[1:].any())
+        pen = self._closing_penalty() if (self.close_pen > 0 and not col) else 0.0
+        reward -= pen
         trunc = self.n >= self.max_steps
         return obs, float(reward), term, trunc, {"s5": self.s5, "s3": self.s3, "speed": float(self.x[0]),
-                                                  "track": tk.name, "collision": bool(col), "rear_outside": not bool(ins[0])}
+                                                  "track": tk.name, "collision": bool(col), "rear_outside": not bool(ins[0]), "close_pen": float(pen)}

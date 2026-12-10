@@ -29,18 +29,22 @@ p.add_argument("--actor-lr", type=float, default=1e-5)
 p.add_argument("--p-hard", type=float, default=0.3)
 p.add_argument("--near-prob", type=float, default=0.0)
 p.add_argument("--val-drives", type=int, default=16)
+p.add_argument("--stand-frac", type=float, default=0.5, help="share of standing opponents among the hard ones (training only)")
+p.add_argument("--close-pen", type=float, default=0.0, help="max. penalty per step for closing in on an opponent ahead in the own lane (training only)")
+p.add_argument("--close-T", type=float, default=0.6, help="time to contact below which the closing penalty starts [s]")
 args = p.parse_args()
 OUT = args.out; os.makedirs(OUT, exist_ok=True)
 STATE, BUF, PROG = (os.path.join(OUT, n) for n in ("state.pt", "buffer.npz", "progress.json"))
 os.environ["EXTRA_MAPS"] = "1"; os.environ["EXTRA_X"] = "1"
 ALL = load_tracks(); tracks = pick(ALL, args.train_maps); vtracks = pick(ALL, args.val_maps); kref = tk0.kappa_max
-mk = lambda n, ph=0.3, near=0.0: MAD76GenEnvOpp(tracks, kref, use_s5=False, random_start=True, max_steps=args.max_steps, n_opp=n, p_hard=ph, v_range=(0.15, 0.40), near_prob=near)
-env, eval_env = mk(1, args.p_hard, args.near_prob), mk(1)
+mk = lambda n, ph=0.3, near=0.0, sf=0.5, cp=0.0: MAD76GenEnvOpp(tracks, kref, use_s5=False, random_start=True, max_steps=args.max_steps, n_opp=n, p_hard=ph, v_range=(0.15, 0.40), near_prob=near, stand_frac=sf, close_pen=cp, close_T=args.close_T)
+env, eval_env = mk(1, args.p_hard, args.near_prob, args.stand_frac, args.close_pen), mk(1)   # evaluation and validation stay unchanged
 val_env = MAD76GenEnvOpp(vtracks, kref, use_s5=False, random_start=True, max_steps=args.max_steps, n_opp=1, p_hard=0.3, v_range=(0.15, 0.40))
 agent = SAC2(gamma=0.992, tau=0.1, lr_critic=1e-3, lr_actor=args.actor_lr, seed=args.seed)
 buf = NStepReplay(100_000, 19, 2, args.n_step, 0.992, seed=args.seed)
 BATCH = 64
 print(f"train maps {[t.name for t in tracks]} | kappa_ref {kref:.1f} | s5 OFF | random start True | 1 opponent", flush=True)
+print(f"training opponents: p_hard {args.p_hard}, standing share of hard {args.stand_frac}, near_prob {args.near_prob} | closing penalty {args.close_pen} (T {args.close_T} s) | validation drives {args.val_drives}", flush=True)
 log, evals, best, steps, elapsed0, start_ep = [], [], -1e9, 0, 0.0, 1
 
 def trim(path, maxep):
