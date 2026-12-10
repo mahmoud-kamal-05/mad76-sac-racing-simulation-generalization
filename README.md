@@ -27,6 +27,8 @@ With the last checkpoints of three seeds, experiment B completed all drives on e
 
 **5. Safety filter.** A rule-based filter on top of the learned policy lowers the throttle when an opponent within the 0.30 m sensing range is in the car's path; it never steers. Six settings were compared on the two validation tracks only (64 drives); the selected one (time gap 0.3 s, lateral width 0.055 m) was then tested once on the six held-out tracks. With the filter the attempt-4 actor completed **41 of 48 laps** (85.4 %) instead of 35, collisions fell from 13 to 7, and the solo control stayed at 48 of 48. Side contacts and the collisions on the sharp map7 remained, so 48 of 48 was not reached.
 
+**6. Fine-tuning with a closing penalty (attempt 5).** The attempt-4 actor was trained for 1,500 more episodes with a penalty for closing in on an opponent in its own lane and more standing training opponents. On the six held-out tracks it completed **44 of 48 laps** (91.7 %) without the filter and **45 of 48** with it, the best results so far; the solo control stayed at 48 of 48. Its validation diagnostic changed only from 52 to 53 of 64 laps and it is a single seed, so the gain still needs confirmation.
+
 **Limitations (stated in the thesis):** one held-out track with sharp corners, single seeds for some experiments, and no physical experiments.
 
 ## Media
@@ -78,6 +80,7 @@ Training runs (from thesis Appendix A). Each run writes its checkpoints and logs
 | B, seeds 1 and 2 | same command with `--seed 1 --out runs/gen_B_s1` and `--seed 2 --out runs/gen_B_s2` |
 | Stage 2, attempt 3 | `python train_gen2.py --init-actor runs/gen_B/actor_last.pt --seed 0 --actor-lr 3e-5 --p-hard 0.5 --out runs/gen2_v3` |
 | Stage 2, attempt 4 | `python train_gen2.py --init-actor runs/gen_B/actor_last.pt --seed 0 --actor-lr 3e-5 --p-hard 0.5 --near-prob 0.5 --val-drives 48 --out runs/gen2_v4` |
+| Stage 2, attempt 5 | `python train_gen2.py --init-actor runs/gen2_v4/actor_bestval.pt --seed 0 --actor-lr 3e-5 --p-hard 0.5 --stand-frac 0.6 --near-prob 0.5 --close-pen 0.5 --close-T 0.6 --val-drives 48 --max-episodes 1500 --out runs/gen2_v5` |
 
 Evaluation of a trained actor on held-out tracks, solo and with one opponent:
 ```bash
