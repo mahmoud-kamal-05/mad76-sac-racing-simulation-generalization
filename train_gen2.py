@@ -27,13 +27,15 @@ p.add_argument("--out", required=True)
 p.add_argument("--val-maps", nargs="+", default=["newmap", "x5"])
 p.add_argument("--actor-lr", type=float, default=1e-5)
 p.add_argument("--p-hard", type=float, default=0.3)
+p.add_argument("--near-prob", type=float, default=0.0)
+p.add_argument("--val-drives", type=int, default=16)
 args = p.parse_args()
 OUT = args.out; os.makedirs(OUT, exist_ok=True)
 STATE, BUF, PROG = (os.path.join(OUT, n) for n in ("state.pt", "buffer.npz", "progress.json"))
 os.environ["EXTRA_MAPS"] = "1"; os.environ["EXTRA_X"] = "1"
 ALL = load_tracks(); tracks = pick(ALL, args.train_maps); vtracks = pick(ALL, args.val_maps); kref = tk0.kappa_max
-mk = lambda n, ph=0.3: MAD76GenEnvOpp(tracks, kref, use_s5=False, random_start=True, max_steps=args.max_steps, n_opp=n, p_hard=ph, v_range=(0.15, 0.40))
-env, eval_env = mk(1, args.p_hard), mk(1)
+mk = lambda n, ph=0.3, near=0.0: MAD76GenEnvOpp(tracks, kref, use_s5=False, random_start=True, max_steps=args.max_steps, n_opp=n, p_hard=ph, v_range=(0.15, 0.40), near_prob=near)
+env, eval_env = mk(1, args.p_hard, args.near_prob), mk(1)
 val_env = MAD76GenEnvOpp(vtracks, kref, use_s5=False, random_start=True, max_steps=args.max_steps, n_opp=1, p_hard=0.3, v_range=(0.15, 0.40))
 agent = SAC2(gamma=0.992, tau=0.1, lr_critic=1e-3, lr_actor=args.actor_lr, seed=args.seed)
 buf = NStepReplay(100_000, 19, 2, args.n_step, 0.992, seed=args.seed)
@@ -89,7 +91,8 @@ def evaluate(n):
         rets.append(R); col += c; vio += v
     return float(np.mean(rets)), col, vio
 
-def evaluate_val(n=16):
+def evaluate_val(n=None):
+    n = n or args.val_drives
     rets = []
     for i in range(n):
         o, _ = val_env.reset(seed=30_000 + i, options={"track": vtracks[i % len(vtracks)]}); R = 0.0
