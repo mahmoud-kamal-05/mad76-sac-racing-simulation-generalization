@@ -10,14 +10,18 @@ ap.add_argument("--starts", type=int, default=8); ap.add_argument("--csv", defau
 ap.add_argument("--no-opp", action="store_true", help="solo control (no opponent)")
 ap.add_argument("--headway", type=float, default=0.0, help="safety filter time gap in s (0 = filter off)")
 ap.add_argument("--lat", type=float, default=0.035, help="safety filter lateral width in m")
+ap.add_argument("--version", type=int, default=1, help="safety filter version: 1 throttle only, 2 throttle + evasive steering")
+ap.add_argument("--t-act", type=float, default=0.8, help="version 2: time to contact that starts the evasive steering [s]")
+ap.add_argument("--clear", type=float, default=0.07, help="version 2: lateral distance to keep from the opponent [m]")
 a = ap.parse_args()
 T = load_tracks(); names = [n for n in T if n != "mad76"] if a.maps == ["all"] else a.maps
 ag = SAC(); ag.load_actor(a.actor)
 SH = None
 if a.headway > 0:
     from shield import Shield
-    SH = Shield(headway=a.headway, lat=a.lat)
-print("safety filter:", "off" if SH is None else f"on, headway {a.headway} s, lateral {a.lat} m")
+    from shield2 import Shield2
+    SH = Shield2(headway=a.headway, lat=a.lat, t_act=a.t_act, clear=a.clear) if a.version == 2 else Shield(headway=a.headway, lat=a.lat)
+print("safety filter:", "off" if SH is None else f"on (version {a.version}), headway {a.headway} s, lateral {a.lat} m" + (f", t_act {a.t_act} s, clear {a.clear} m" if a.version == 2 else ""))
 print(f"actor {a.actor} | s5 OFF | kappa_ref {tk0.kappa_max:.1f} | {a.starts} starts per map | opponents {0 if a.no_opp else 1}\n")
 print(f"{'map':8s} {'L [m]':>6s} {'laps done':>10s} {'collisions':>11s} {'left track':>11s} {'rear out':>9s} {'lap frac':>9s} {'lap time':>9s}")
 rows, fr_all = [], []

@@ -6,6 +6,7 @@ from sac import SAC
 from env_gen2 import MAD76GenEnvOpp, R_SENSE
 from genlib import load_tracks
 from shield import Shield
+from shield2 import Shield2
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--actor", required=True)
@@ -14,12 +15,15 @@ ap.add_argument("--drives", type=int, default=32)
 ap.add_argument("--headway", type=float, nargs="+", default=[0.0], help="0 = no safety filter")
 ap.add_argument("--csv", default=None)
 ap.add_argument("--lat", type=float, default=0.035)
+ap.add_argument("--version", type=int, default=1, help="1: throttle only, 2: throttle + evasive steering")
+ap.add_argument("--t-act", type=float, default=0.8, help="version 2: time to contact that starts the evasive steering [s]")
+ap.add_argument("--clear", type=float, default=0.07, help="version 2: lateral distance to keep from the opponent [m]")
 a = ap.parse_args()
 T = load_tracks(); ag = SAC(); ag.load_actor(a.actor)
 print(f"actor {a.actor} | maps {a.maps} | {a.drives} drives per map | sensing range {R_SENSE} m")
 rows = []
 for hw in a.headway:
-    sh = Shield(headway=hw, lat=a.lat) if hw > 0 else None
+    sh = (Shield2(headway=hw, lat=a.lat, t_act=a.t_act, clear=a.clear) if a.version == 2 else Shield(headway=hw, lat=a.lat)) if hw > 0 else None
     S = collections.Counter(); per = collections.defaultdict(collections.Counter); lt = []
     for n in a.maps:
         tk = T[n]; env = MAD76GenEnvOpp([tk], tk0.kappa_max, random_start=False, max_steps=int(tk.L * 160) + 200, n_opp=1)
@@ -49,9 +53,9 @@ for hw in a.headway:
                 if tr: break
             S[res] += 1; per[mode][res] += 1; per[mode]["drives"] += 1
     N = sum(S.values())
-    tag = "no filter" if not sh else f"filter, headway {hw:.1f} s, lateral {a.lat:.3f} m"
+    tag = "no filter" if not sh else f"filter v{a.version}, headway {hw:.1f} s, lateral {a.lat:.3f} m" + (f", t_act {a.t_act} s, clear {a.clear} m" if a.version == 2 else "")
     print(f"\n=== {tag}: laps {S['lap']}/{N} ({100*S['lap']/N:.1f}%) | collisions {S['collision']} | left road {S['left road']} | "
-          f"timeout {S['timeout']} | mean lap time {np.mean(lt) if lt else float('nan'):.1f} s" + (f" | filter braked in {sh.n_on} steps" if sh else ""))
+          f"timeout {S['timeout']} | mean lap time {np.mean(lt) if lt else float('nan'):.1f} s" + (f" | filter braked in {sh.n_on} steps" if sh else "") + (f", steered in {sh.n_steer} steps" if sh is not None and hasattr(sh, "n_steer") else ""))
     for m in ("normal", "crawl", "stand"):
         c = per[m]
         print(f"   {m:6s} drives {c['drives']:2d} | laps {c['lap']:2d} | collisions {c['collision']:2d} | timeout {c['timeout']:2d} | left road {c['left road']:2d}")

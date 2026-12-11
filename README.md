@@ -94,6 +94,7 @@ python eval_gen2.py --actor runs/gen_B/actor_last.pt --maps all
 - `train_gen.py`, `train_gen_B.py`, `train_gen2.py`: training (experiments A, B/C and Stage 2)
 - `eval_gen.py`, `eval_gen2.py`: held-out evaluation (solo and with opponent)
 - `shield.py`: rule-based safety filter (throttle only) on top of a trained actor
+- `shield2.py`: safety filter version 2: the throttle rule plus evasive steering away from an opponent in the path
 - `diag_g2.py`: collision analysis on the validation tracks, with or without the filter
 - `view_drive.py`: watch (and optionally save) one drive live
 - `record_drives.py`, `render_drives.py`: record every drive of an evaluation set step by step, then render videos from the recordings
