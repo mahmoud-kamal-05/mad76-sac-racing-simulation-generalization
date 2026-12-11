@@ -10,6 +10,9 @@ ap.add_argument("--start", type=int, default=0, help="drive number i (start s0 =
 ap.add_argument("--drives", type=int, default=32)
 ap.add_argument("--headway", type=float, default=0.0, help="0 = filter off")
 ap.add_argument("--lat", type=float, default=0.035)
+ap.add_argument("--version", type=int, default=1, help="safety filter version: 1 throttle only, 2 throttle + evasive steering")
+ap.add_argument("--t-act", type=float, default=0.8)
+ap.add_argument("--clear", type=float, default=0.07)
 ap.add_argument("--speed", type=float, default=1.0, help="playback speed on screen, 2 = twice as fast")
 ap.add_argument("--zoom", type=float, default=0.8, help="width of the close-up window in metres")
 ap.add_argument("--save", action="store_true", help="save video, picture and CSV log")
@@ -28,14 +31,15 @@ from sac import SAC
 from env_gen2 import MAD76GenEnvOpp, R_SENSE
 from genlib import load_tracks
 from shield import Shield
+from shield2 import Shield2
 
 T = load_tracks(); tk = T[a.map]; ag = SAC(); ag.load_actor(a.actor)
-sh = Shield(headway=a.headway, lat=a.lat) if a.headway > 0 else None
+sh = (Shield2(headway=a.headway, lat=a.lat, t_act=a.t_act, clear=a.clear) if a.version == 2 else Shield(headway=a.headway, lat=a.lat)) if a.headway > 0 else None
 env = MAD76GenEnvOpp([tk], tk0.kappa_max, random_start=False, max_steps=int(tk.L * 160) + 200, n_opp=1)
 o, _ = env.reset(seed=40000 + a.start, options={"track": tk, "s0": float(tk.L * a.start / a.drives)})
 op = env.opps[0]; mode = "standing" if op.mode == "stand" else ("crawling" if op.v_ref < 0.15 else "normal")
 actor_tag = os.path.basename(os.path.dirname(a.actor)) + "_" + os.path.splitext(os.path.basename(a.actor))[0]
-filt_tag = "nofilter" if not sh else f"filter_hw{a.headway:.1f}_lat{a.lat:.3f}"
+filt_tag = "nofilter" if not sh else (f"filter_hw{a.headway:.1f}_lat{a.lat:.3f}" + (f"_v2_ta{a.t_act}_c{a.clear}" if a.version == 2 else ""))
 base = f"{actor_tag}_{a.map}_drive{a.start:02d}of{a.drives}_{filt_tag}"
 
 def car(x, y, yaw):                       # 49 x 22 mm outline, rear axle at (x, y)
@@ -59,7 +63,7 @@ sense = Circle((0, 0), R_SENSE, fill=False, ls=":", color="tab:blue")
 for p in (egoP, oppP, sense): ax1.add_patch(p)
 info = ax1.text(0.02, 0.98, "", transform=ax1.transAxes, va="top", family="monospace", fontsize=9,
                 bbox=dict(facecolor="white", alpha=0.8))
-fig.suptitle(f"{a.actor} | " + ("filter OFF" if not sh else f"filter ON (headway {a.headway} s, lateral {a.lat} m)"))
+fig.suptitle(f"{a.actor} | " + ("filter OFF" if not sh else f"filter v{a.version} ON (headway {a.headway} s, lateral {a.lat} m" + (f", t_act {a.t_act} s, clear {a.clear} m" if a.version == 2 else "") + ")"))
 
 writer, log = None, []
 if a.save:
@@ -77,6 +81,7 @@ while plt.fignum_exists(fig.number):
     raw = np.asarray(ag.act(o, deterministic=True), np.float32).reshape(2)
     act = sh.filter(env, raw) if sh else raw
     braking = sh is not None and act[0] < raw[0] - 1e-6
+    steer_fix = sh is not None and abs(act[1] - raw[1]) > 1e-6
     o, r, te, tr, inf = env.step(act)
     prog += (inf["s5"] - prev + tk.L / 2) % tk.L - tk.L / 2; prev = inf["s5"]
     ex, ey, eyaw = env.x[1], env.x[2], env.x[3]; ox, oy, oyaw = op.x[1], op.x[2], op.x[3]
@@ -91,13 +96,13 @@ while plt.fignum_exists(fig.number):
     elif te: result = "LEFT THE ROAD"
     done = inf["collision"] or prog >= tk.L or te or tr
     if done or not a.no_show or env.n % a.every == 0:
-        egoP.set_xy(car(ex, ey, eyaw)); egoP.set_color("tab:red" if braking else "tab:blue")
+        egoP.set_xy(car(ex, ey, eyaw)); egoP.set_color("tab:purple" if steer_fix else ("tab:red" if braking else "tab:blue"))
         oppP.set_xy(car(ox, oy, oyaw)); sense.center = (ex, ey)
         ego0.set_data([ex], [ey]); opp0.set_data([ox], [oy])
         H = np.array(hist[-400:]); trail.set_data(H[:, 0], H[:, 1])
         ax1.set_xlim(ex - a.zoom / 2, ex + a.zoom / 2); ax1.set_ylim(ey - a.zoom / 2, ey + a.zoom / 2)
         info.set_text(f"t {env.n * dy.Ts:5.2f} s   lap {100 * prog / tk.L:5.1f} %\n"
-                      f"ego speed {env.x[0]:.2f} m/s   throttle {act[0]:+.2f}" + ("  FILTER BRAKING" if braking else "") + "\n"
+                      f"ego speed {env.x[0]:.2f} m/s   throttle {act[0]:+.2f}" + ("  FILTER BRAKING" if braking else "") + ("  FILTER STEERING" if steer_fix else "") + "\n"
                       f"opp speed {op.x[0]:.2f} m/s   gap {ds:+.3f} m   lateral {s3o - env.s3:+.3f} m"
                       + ("\nopponent changing lane" if op.w < 1.0 else "") + (f"\n\n>>> {result}" if done else ""))
     if writer and (done or env.n % a.every == 0): writer.grab_frame()
