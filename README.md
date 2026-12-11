@@ -29,6 +29,8 @@ With the last checkpoints of three seeds, experiment B completed all drives on e
 
 **6. Fine-tuning with a closing penalty (attempt 5, two seeds).** The attempt-4 actor was trained for 1,500 more episodes with a penalty for closing in on an opponent in its own lane and more standing training opponents. On the six held-out tracks it completed **44 of 48 laps** (91.7 %) without the filter and **45 of 48** with it, the best results so far; the solo control stayed at 48 of 48. A second seed with identical settings completed **39 of 48** (43 with the filter): the fine-tuning raised the lap count over attempt 4 (35 of 48) in both seeds, but by a strongly seed-dependent amount, and the validation diagnostic did not predict the result of either seed.
 
+**7. Crash analysis and safety filter version 2.** All 13 remaining collisions of the best actor were analysed step by step: none was unavoidable (6 standing or crawling opponents in the path, 4 too narrow overtaking manoeuvres, 3 opponent lane changes during an overtaking manoeuvre). Filter version 2 adds evasive steering around an opponent in the path; its setting was chosen on the validation tracks (55 of 64 laps). On the held-out tracks it completed **44 of 48** with both seeds of attempt 5 (no filter: 44 and 39; version 1: 45 and 43). It equalised the seeds, but 48 of 48 was not reached.
+
 **Limitations (stated in the thesis):** one held-out track with sharp corners, single seeds for some experiments, and no physical experiments.
 
 ## Media
