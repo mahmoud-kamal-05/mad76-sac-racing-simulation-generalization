@@ -1,6 +1,7 @@
 """env_gen2.py - Stage-2 (one opponent) on several maps. env_gen.py + opponents of env2.py/opponents.py, track-independent.
 Lanes are fixed lateral offsets from the CENTRE line (the other maps have no optimal-line file)."""
 import numpy as np
+from gymnasium import spaces
 import dynamics as dy
 from env_gen import MAD76GenEnv
 from env import V_NORM, LAT_NORM, YAW_NORM
@@ -8,6 +9,9 @@ from track_multi import wrap
 from opponents import collide
 
 R_SENSE, BEHIND = 0.30, 0.05
+# attempt 6 (wide=True): 10 extra inputs appended to the 19 above, the original 19 stay unchanged
+R_WIDE, BEHIND_WIDE, VLAT_NORM = 0.50, 0.15, 0.20
+OBS_DIM, OBS_DIM_WIDE = 19, 29
 OFF = {"ideal": 0.0, "left": 0.045, "right": -0.045}
 LANES = tuple(OFF)
 
@@ -59,8 +63,11 @@ class OppG:
 class MAD76GenEnvOpp(MAD76GenEnv):
     def __init__(self, tracks, kappa_ref, use_s5=False, random_start=True, max_steps=200,
                  n_opp=1, p_hard=0.3, v_range=(0.15, 0.40), near_prob=0.0,
-                 stand_frac=0.5, close_pen=0.0, close_T=0.6, close_lat=0.035, close_d0=0.10):
+                 stand_frac=0.5, close_pen=0.0, close_T=0.6, close_lat=0.035, close_d0=0.10, wide=False):
         super().__init__(tracks, kappa_ref, use_s5=use_s5, random_start=random_start, max_steps=max_steps)
+        self.wide = wide
+        if wide:
+            self.observation_space = spaces.Box(-1.0, 1.0, shape=(OBS_DIM_WIDE,), dtype=np.float32)
         self.n_opp, self.p_hard, self.v_range = n_opp, p_hard, v_range
         self.near_prob = near_prob
         # share of standing opponents among the hard ones (0.5 = original behaviour, same random draws)
@@ -93,6 +100,29 @@ class MAD76GenEnvOpp(MAD76GenEnv):
 
     def _obs(self):
         o = super()._obs()
+        if self.wide:
+            return np.concatenate([self._obs_opp(o), self._obs_wide(o)])
+        return self._obs_opp(o)
+
+    def _obs_wide(self, o):
+        """10 extra inputs: the two opponents closest to the ego car (by |ds|) between 0.15 m behind and 0.50 m ahead,
+        each (ds, lateral offset, relative heading, speed, relative lateral speed). Empty slot: (1, 0, 0, 1, 0)."""
+        ex = np.array([1, 0, 0, 1, 0] * 2, np.float32)
+        if not self.opps:
+            return ex
+        tk, s4e = self.tk, float(o[3]) * YAW_NORM; vle = float(self.x[0]) * np.sin(s4e); rel = []
+        for op in self.opps:
+            s5o, s3o, s4o = tk.frenet(op.x[1:3], op.x[3])
+            ds = (s5o - self.s5 + tk.L / 2) % tk.L - tk.L / 2
+            if -BEHIND_WIDE <= ds < R_WIDE:
+                rel.append((ds, (s3o - self.s3) / LAT_NORM, wrap(s4o - s4e) / YAW_NORM, op.x[0] / V_NORM,
+                            (float(op.x[0]) * np.sin(s4o) - vle) / VLAT_NORM))
+        rel.sort(key=lambda r: abs(r[0]))
+        for i, r in enumerate(rel[:2]):
+            ex[5 * i:5 * i + 5] = (r[0] / R_WIDE,) + r[1:]
+        return np.clip(ex, -1.0, 1.0)
+
+    def _obs_opp(self, o):
         if not self.opps:
             return o
         tk, s4e = self.tk, float(o[3]) * YAW_NORM

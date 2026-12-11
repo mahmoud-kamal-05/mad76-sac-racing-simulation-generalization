@@ -84,6 +84,7 @@ Training runs (from thesis Appendix A). Each run writes its checkpoints and logs
 | Stage 2, attempt 4 | `python train_gen2.py --init-actor runs/gen_B/actor_last.pt --seed 0 --actor-lr 3e-5 --p-hard 0.5 --near-prob 0.5 --val-drives 48 --out runs/gen2_v4` |
 | Stage 2, attempt 5 | `python train_gen2.py --init-actor runs/gen2_v4/actor_bestval.pt --seed 0 --actor-lr 3e-5 --p-hard 0.5 --stand-frac 0.6 --near-prob 0.5 --close-pen 0.5 --close-T 0.6 --val-drives 48 --max-episodes 1500 --out runs/gen2_v5` |
 | Stage 2, attempt 5, seed 1 | same with `--seed 1 --out runs/gen2_v5_s1` |
+| Stage 2, attempt 6 (wider sensing) | same as attempt 5 with `--wide --out runs/gen2_v6` (and `--seed 1 --out runs/gen2_v6_s1`) |
 
 Evaluation of a trained actor on held-out tracks, solo and with one opponent:
 ```bash
@@ -98,6 +99,7 @@ python eval_gen2.py --actor runs/gen_B/actor_last.pt --maps all
 - `shield.py`: rule-based safety filter (throttle only) on top of a trained actor
 - `shield2.py`: safety filter version 2: the throttle rule plus evasive steering away from an opponent in the path
 - `diag_g2.py`: collision analysis on the validation tracks, with or without the filter
+- `agent_io.py`: loads actors with 19 or 29 inputs; widens a 19-input actor for attempt 6 (new input weights start at zero)
 - `view_drive.py`: watch (and optionally save) one drive live
 - `record_drives.py`, `render_drives.py`: record every drive of an evaluation set step by step, then render videos from the recordings
 - `save_crash_drives.py`: save every collision of a diagnostic run as a video, without and with the filter

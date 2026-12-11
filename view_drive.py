@@ -33,9 +33,9 @@ from genlib import load_tracks
 from shield import Shield
 from shield2 import Shield2
 
-T = load_tracks(); tk = T[a.map]; ag = SAC(); ag.load_actor(a.actor)
+T = load_tracks(); tk = T[a.map]; from agent_io import load_agent; ag, WIDE = load_agent(a.actor)
 sh = (Shield2(headway=a.headway, lat=a.lat, t_act=a.t_act, clear=a.clear) if a.version == 2 else Shield(headway=a.headway, lat=a.lat)) if a.headway > 0 else None
-env = MAD76GenEnvOpp([tk], tk0.kappa_max, random_start=False, max_steps=int(tk.L * 160) + 200, n_opp=1)
+env = MAD76GenEnvOpp([tk], tk0.kappa_max, random_start=False, max_steps=int(tk.L * 160) + 200, n_opp=1, wide=WIDE)
 o, _ = env.reset(seed=40000 + a.start, options={"track": tk, "s0": float(tk.L * a.start / a.drives)})
 op = env.opps[0]; mode = "standing" if op.mode == "stand" else ("crawling" if op.v_ref < 0.15 else "normal")
 actor_tag = os.path.basename(os.path.dirname(a.actor)) + "_" + os.path.splitext(os.path.basename(a.actor))[0]

@@ -9,6 +9,7 @@ import torch
 torch.set_num_threads(1)
 import track as tk0, dynamics as dy
 from sac import SAC
+from agent_io import load_agent
 from env_gen2 import MAD76GenEnvOpp
 from opponents import corners
 from genlib import load_tracks
@@ -26,8 +27,8 @@ os.makedirs(media, exist_ok=True); os.makedirs(hist, exist_ok=True)
 T = load_tracks()
 if a.video_map not in a.maps: a.maps.append(a.video_map)
 
-def rollout(ag, tk, i):
-    env = MAD76GenEnvOpp([tk], tk0.kappa_max, random_start=False, max_steps=int(tk.L * 160) + 200, n_opp=1)
+def rollout(ag, tk, i, wide=False):
+    env = MAD76GenEnvOpp([tk], tk0.kappa_max, random_start=False, max_steps=int(tk.L * 160) + 200, n_opp=1, wide=wide)
     o, _ = env.reset(seed=20_000 + i, options={"track": tk, "s0": float(tk.L * i / a.starts)})
     E, P = [env.x.copy()], [env.opps[0].x.copy()]; prog, prev, ended = 0.0, env.s5, "timeout"
     while True:
@@ -51,9 +52,9 @@ def put(tmp, name):
     os.replace(tmp, os.path.join(media, name))
 
 def process(path, tag):
-    ag = SAC(); ag.load_actor(path); R = {}
+    ag, wide = load_agent(path); R = {}
     for n in a.maps:
-        for i in range(a.starts): R[(n, i)] = rollout(ag, T[n], i)
+        for i in range(a.starts): R[(n, i)] = rollout(ag, T[n], i, wide)
     stamp = time.strftime("%H:%M:%S")
     cols = 2; rows = int(np.ceil(len(a.maps) / cols))
     fig, axs = plt.subplots(rows, cols, figsize=(6 * cols, 4.2 * rows), squeeze=False); sc = None

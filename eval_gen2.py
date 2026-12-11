@@ -2,6 +2,7 @@ import argparse, csv
 import numpy as np
 import track as tk0, dynamics as dy
 from sac import SAC
+from agent_io import load_agent
 from env_gen2 import MAD76GenEnvOpp
 from genlib import load_tracks
 ap = argparse.ArgumentParser()
@@ -15,7 +16,7 @@ ap.add_argument("--t-act", type=float, default=0.8, help="version 2: time to con
 ap.add_argument("--clear", type=float, default=0.07, help="version 2: lateral distance to keep from the opponent [m]")
 a = ap.parse_args()
 T = load_tracks(); names = [n for n in T if n != "mad76"] if a.maps == ["all"] else a.maps
-ag = SAC(); ag.load_actor(a.actor)
+ag, WIDE = load_agent(a.actor)
 SH = None
 if a.headway > 0:
     from shield import Shield
@@ -26,7 +27,7 @@ print(f"actor {a.actor} | s5 OFF | kappa_ref {tk0.kappa_max:.1f} | {a.starts} st
 print(f"{'map':8s} {'L [m]':>6s} {'laps done':>10s} {'collisions':>11s} {'left track':>11s} {'rear out':>9s} {'lap frac':>9s} {'lap time':>9s}")
 rows, fr_all = [], []
 for n in names:
-    tk = T[n]; env = MAD76GenEnvOpp([tk], tk0.kappa_max, random_start=False, max_steps=int(tk.L * 160) + 200, n_opp=0 if a.no_opp else 1)
+    tk = T[n]; env = MAD76GenEnvOpp([tk], tk0.kappa_max, random_start=False, max_steps=int(tk.L * 160) + 200, n_opp=0 if a.no_opp else 1, wide=WIDE)
     laps = cols = outs = rear = 0; fr = []; lt = []
     for i in range(a.starts):
         o, _ = env.reset(seed=20_000 + i, options={"track": tk, "s0": float(tk.L * i / a.starts)})

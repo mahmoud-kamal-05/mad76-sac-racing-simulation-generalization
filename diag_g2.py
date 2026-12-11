@@ -3,6 +3,7 @@ import argparse, csv, collections
 import numpy as np
 import track as tk0, dynamics as dy
 from sac import SAC
+from agent_io import load_agent
 from env_gen2 import MAD76GenEnvOpp, R_SENSE
 from genlib import load_tracks
 from shield import Shield
@@ -19,14 +20,14 @@ ap.add_argument("--version", type=int, default=1, help="1: throttle only, 2: thr
 ap.add_argument("--t-act", type=float, default=0.8, help="version 2: time to contact that starts the evasive steering [s]")
 ap.add_argument("--clear", type=float, default=0.07, help="version 2: lateral distance to keep from the opponent [m]")
 a = ap.parse_args()
-T = load_tracks(); ag = SAC(); ag.load_actor(a.actor)
+T = load_tracks(); ag, WIDE = load_agent(a.actor)
 print(f"actor {a.actor} | maps {a.maps} | {a.drives} drives per map | sensing range {R_SENSE} m")
 rows = []
 for hw in a.headway:
     sh = (Shield2(headway=hw, lat=a.lat, t_act=a.t_act, clear=a.clear) if a.version == 2 else Shield(headway=hw, lat=a.lat)) if hw > 0 else None
     S = collections.Counter(); per = collections.defaultdict(collections.Counter); lt = []
     for n in a.maps:
-        tk = T[n]; env = MAD76GenEnvOpp([tk], tk0.kappa_max, random_start=False, max_steps=int(tk.L * 160) + 200, n_opp=1)
+        tk = T[n]; env = MAD76GenEnvOpp([tk], tk0.kappa_max, random_start=False, max_steps=int(tk.L * 160) + 200, n_opp=1, wide=WIDE)
         for i in range(a.drives):
             o, _ = env.reset(seed=40000 + i, options={"track": tk, "s0": float(tk.L * i / a.drives)})
             op = env.opps[0]; mode = "stand" if op.mode == "stand" else ("crawl" if op.v_ref < 0.15 else "normal")

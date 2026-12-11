@@ -21,7 +21,8 @@ ap.add_argument("--no-opp", action="store_true", help="solo control")
 ap.add_argument("--out", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "media", "drives"))
 a = ap.parse_args()
 maps, n_drives, seed0 = SETS[a.set]
-T = load_tracks(); ag = SAC(); ag.load_actor(a.actor)
+from agent_io import load_agent
+T = load_tracks(); ag, WIDE = load_agent(a.actor)
 actor_tag = os.path.basename(os.path.dirname(a.actor)) + "_" + os.path.splitext(os.path.basename(a.actor))[0]
 HEAD = ["t_s", "ego_x", "ego_y", "ego_yaw", "ego_v", "throttle_actor", "throttle_applied", "steering", "filter_braking",
         "opp_x", "opp_y", "opp_yaw", "opp_v", "gap_ds", "lateral", "opp_lane_change", "lap_frac"]
@@ -32,7 +33,7 @@ for hw in a.headway:
     index, tot = [], {}
     for n in maps:
         tk = T[n]
-        env = MAD76GenEnvOpp([tk], tk0.kappa_max, random_start=False, max_steps=int(tk.L * 160) + 200, n_opp=0 if a.no_opp else 1)
+        env = MAD76GenEnvOpp([tk], tk0.kappa_max, random_start=False, max_steps=int(tk.L * 160) + 200, n_opp=0 if a.no_opp else 1, wide=WIDE)
         for i in range(n_drives):
             o, _ = env.reset(seed=seed0 + i, options={"track": tk, "s0": float(tk.L * i / n_drives)})
             op = env.opps[0] if env.opps else None
