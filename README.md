@@ -47,6 +47,17 @@ Live training dashboard:
 
 ![Dashboard](assets/images/live-dashboard3.png)
 
+## Results in pictures (figures of the thesis)
+
+| | |
+|---|---|
+| ![Generalization overview](assets/figures/fig_overview.png) Held-out tracks: effect of each training ingredient | ![Held-out heatmap](assets/figures/fig_heatmap.png) Laps per held-out track and run |
+| ![Attempts summary](assets/figures/fig_attempts_summary.png) Stage 2 attempts: held-out laps and validation collisions | ![Test heatmap](assets/figures/fig_s2_testheat.png) Held-out test of every Stage 2 actor per track |
+| ![Crash before/after](assets/figures/fig_v2_crashes.png) Crash drives without filter and with safety filter v2 | ![Attempt 5 vs 6](assets/figures/fig_att5_vs_att6.png) Attempt 5 vs attempt 6 (wider sensing), same seed |
+| ![Series attempt 5](assets/figures/fig_series_att5.png) Monitoring drives, attempt 5 | ![Series attempt 6](assets/figures/fig_series_att6.png) Monitoring drives, attempt 6 |
+
+All figures of the thesis that were produced by this project are in [`assets/figures/`](assets/figures/) (training curves, collisions and violations per run, map catalogue, picture series).
+
 ## Method in brief
 - **Simulator:** Python, with an identified vehicle model of the 1:76 MAD76 car (25 ms time step), Frenet-coordinate track representation, 19-input observation space.
 - **Agent:** SAC in PyTorch, 256-neuron hidden layers, trained on CPU only.
