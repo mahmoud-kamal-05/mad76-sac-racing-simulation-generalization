@@ -31,6 +31,8 @@ With the last checkpoints of three seeds, experiment B completed all drives on e
 
 **7. Crash analysis and safety filter version 2.** All 13 remaining collisions of the best actor were analysed step by step: none was unavoidable (6 standing or crawling opponents in the path, 4 too narrow overtaking manoeuvres, 3 opponent lane changes during an overtaking manoeuvre). Filter version 2 adds evasive steering around an opponent in the path; its setting was chosen on the validation tracks (55 of 64 laps). On the held-out tracks it completed **44 of 48** with both seeds of attempt 5 (no filter: 44 and 39; version 1: 45 and 43). It equalised the seeds, but 48 of 48 was not reached.
 
+**8. Attempt 6: wider sensing range.** Same as attempt 5 (same start network, reward, opponents, 1,500 episodes, seeds 0 and 1), but the car also sees 0.15 m behind to 0.50 m ahead and the opponents' lateral speed (29 inputs; new weights start at zero). Held-out test, validation-selected: **41/48** (seed 0) and **37/48** (seed 1) vs 44 and 39 in attempt 5; last checkpoint: 41 and 41 vs 39 and 36; solo 47/48 and 48/48. The wider sensing did not improve the result within the same budget; the best result stays **45/48** (attempt 5, seed 0, filter v1). Run script: `tools/run_v6.sh`; crash before/after figure: `tools/make_v2crash_figure.py`.
+
 **Limitations (stated in the thesis):** one held-out track with sharp corners, single seeds for some experiments, and no physical experiments.
 
 ## Media
