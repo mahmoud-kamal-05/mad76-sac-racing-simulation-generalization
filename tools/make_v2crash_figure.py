@@ -1,4 +1,4 @@
-"""Before/after figure: crash drives of attempt 5 seed 0 without filter and with filter version 2 (validation maps)."""
+"""Before/after figure: crash drives of attempt 5 seed 0 without filter and with the throttle-and-steering filter (validation tracks)."""
 import csv, glob, os, sys
 import numpy as np
 import matplotlib; matplotlib.use("Agg")
@@ -11,7 +11,7 @@ from genlib import load_tracks
 from env_gen2 import MAD76GenEnvOpp
 from opponents import corners
 T = load_tracks()
-CASES = [("newmap", 21, "A: standing car in the path"), ("newmap", 6, "B: narrow overtaking"),
+CASES = [("newmap", 21, "A: stationary car in the path"), ("newmap", 6, "B: narrow overtaking"),
          ("x5", 28, "C: opponent changes lane"), ("x5", 16, "C: remaining collision")]
 def load(m, i, sub):
     f = glob.glob(os.path.join(MEDIA, sub, f"*_{m}_drive{i:02d}of32_*_log.csv"))[0]
@@ -38,7 +38,7 @@ for c, (m, i, title) in enumerate(CASES):
         boxes.append(np.r_[D["ex"][k], D["ox"][k]]); boxes.append(np.r_[D["ey"][k], D["oy"][k]])
     xs = np.r_[boxes[0], boxes[2]]; ys = np.r_[boxes[1], boxes[3]]
     cx, cy = (xs.min() + xs.max()) / 2, (ys.min() + ys.max()) / 2; h = max(np.ptp(xs), np.ptp(ys)) / 2 + 0.05
-    for r, (D, lab) in enumerate(((N, "no filter"), (V, "filter version 2"))):
+    for r, (D, lab) in enumerate(((N, "no filter"), (V, "throttle-and-steering filter"))):
         ax = axs[r, c]
         ax.fill(tk.poly[:, 0], tk.poly[:, 1], color="#d9d9d9", zorder=0)
         s = np.linspace(0, tk.L, 1500, endpoint=False); cl = np.array([tk.pose_at(float(v), 0.0)[:2] for v in s])
@@ -56,5 +56,5 @@ for c, (m, i, title) in enumerate(CASES):
         res = ends(D)
         ax.set_title((f"{title}\n" if r == 0 else "") + f"{lab}: {res}", fontsize=9)
         if r == 0 and c == 0: ax.legend(fontsize=7, loc="lower left")
-        ax.text(0.02, 0.98, f"{m}, drive {i}", transform=ax.transAxes, fontsize=7, va="top")
+        ax.text(0.02, 0.98, f"{ {'newmap':'V1','x5':'V2'}[m] }, drive {i}", transform=ax.transAxes, fontsize=7, va="top")
 fig.tight_layout(); fig.savefig(OUT, bbox_inches="tight"); print("saved", OUT)

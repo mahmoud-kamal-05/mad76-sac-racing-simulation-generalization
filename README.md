@@ -23,15 +23,29 @@ Learned driving policies for miniature autonomous cars are usually trained and t
 
 With the last checkpoints of three seeds, experiment B completed all drives on each of **eight held-out tracks**, four of them procedurally generated.
 
-**4. Adding an opponent car.** The curriculum was extended with an opponent on several tracks in four attempts. The first learned the opponent task but lost generalization. The second kept it by selecting checkpoints on validation tracks. The third (three seeds) completed **29–40 of 48 laps** with an opponent on six held-out tracks. The fourth (closer opponents in training, checkpoint chosen on 48 validation drives) completed **35–36 of 48**. The remaining failures are collisions; no attempt reached 48 of 48, while the solo control stayed at 48 of 48.
+**4. Adding an opponent car.** The curriculum was extended with an opponent on several tracks in six attempts. The first learned the opponent task but lost generalization; the second kept it by selecting checkpoints on the validation tracks V1 and V2; the third (three seeds) completed **29–40 of 48 laps** with an opponent on the six held-out tracks H1–H6; the fourth (closer opponents in training, checkpoint chosen on 48 validation drives) completed **35–36 of 48**. The opponent-free control stayed at 48 of 48 throughout, so the remaining failures are collisions.
 
-**5. Safety filter.** A rule-based filter on top of the learned policy lowers the throttle when an opponent within the 0.30 m sensing range is in the car's path; it never steers. Six settings were compared on the two validation tracks only (64 drives); the selected one (time gap 0.3 s, lateral width 0.055 m) was then tested once on the six held-out tracks. With the filter the attempt-4 actor completed **41 of 48 laps** (85.4 %) instead of 35, collisions fell from 13 to 7, and the solo control stayed at 48 of 48. Side contacts and the collisions on the sharp map7 remained, so 48 of 48 was not reached.
+**5. Throttle safety filter.** A rule-based layer on top of the learned policy lowers the throttle when an opponent within the 0.30 m sensing range is in the car's path; it never steers. Its setting was chosen on V1 and V2 only (64 drives) and then tested once on H1–H6: the attempt-4 actor went from 35 to **41 of 48 laps**, collisions fell from 13 to 7, and the opponent-free control stayed at 48 of 48. Side contacts and the collisions on the sharp track H3 remained.
 
-**6. Fine-tuning with a closing penalty (attempt 5, two seeds).** The attempt-4 actor was trained for 1,500 more episodes with a penalty for closing in on an opponent in its own lane and more standing training opponents. On the six held-out tracks it completed **44 of 48 laps** (91.7 %) without the filter and **45 of 48** with it, the best results so far; the solo control stayed at 48 of 48. A second seed with identical settings completed **39 of 48** (43 with the filter): the fine-tuning raised the lap count over attempt 4 (35 of 48) in both seeds, but by a strongly seed-dependent amount, and the validation diagnostic did not predict the result of either seed.
+**6. Fine-tuning with a time-to-contact penalty (attempt 5, two seeds).** The attempt-4 actor was trained for 1,500 more episodes with a penalty for closing in on an opponent in its own lane and more stationary training opponents. It completed **44 of 48 laps** (91.7 %) without the filter and **45 of 48** with it, the best results of the project. A second seed completed **39 of 48** (43 with the filter): the gain over attempt 4 appeared in both seeds but depended strongly on the seed.
 
-**7. Crash analysis and safety filter version 2.** All 13 remaining collisions of the best actor were analysed step by step: none was unavoidable (6 standing or crawling opponents in the path, 4 too narrow overtaking manoeuvres, 3 opponent lane changes during an overtaking manoeuvre). Filter version 2 adds evasive steering around an opponent in the path; its setting was chosen on the validation tracks (55 of 64 laps). On the held-out tracks it completed **44 of 48** with both seeds of attempt 5 (no filter: 44 and 39; version 1: 45 and 43). It equalised the seeds, but 48 of 48 was not reached.
+**7. Crash analysis and throttle-and-steering safety filter.** All 13 remaining collisions of the best actor were analysed step by step; none was unavoidable (6 stationary or slow-moving opponents in the path, 4 overtaking manoeuvres that were too narrow, 3 opponent lane changes during an overtake). A second filter adds evasive steering around an opponent in the path; chosen on V1 and V2, it completed **44 of 48** with both seeds of attempt 5 (no filter: 44 and 39; throttle filter: 45 and 43). It equalised the seeds but did not reach 48 of 48.
 
-**8. Attempt 6: wider sensing range.** Same as attempt 5 (same start network, reward, opponents, 1,500 episodes, seeds 0 and 1), but the car also sees 0.15 m behind to 0.50 m ahead and the opponents' lateral speed (29 inputs; new weights start at zero). Held-out test, validation-selected: **41/48** (seed 0) and **37/48** (seed 1) vs 44 and 39 in attempt 5; last checkpoint: 41 and 41 vs 39 and 36; solo 47/48 and 48/48. The wider sensing did not improve the result within the same budget; the best result stays **45/48** (attempt 5, seed 0, filter v1). Run script: `tools/run_v6.sh`; crash before/after figure: `tools/make_v2crash_figure.py`.
+**8. Attempt 6: extended perception range.** Same as attempt 5 (same start network, reward, opponents, budget and seeds), but the car also sees 0.15 m behind to 0.50 m ahead and the opponents' lateral speed (29 inputs; the new weights start at zero). Validation-selected actors: **41/48** and **37/48** against 44 and 39 in attempt 5; last actors: 41 and 41 against 39 and 36. The extended perception did not improve the result within the same budget, so the best result stays **45/48** (attempt 5, seed 0, throttle filter). An extension of attempt 6 to 4,000 episodes is running (`tools/run_v6x.sh`).
+
+### Track names used in the thesis
+
+The thesis names every track by its role; the code and the run folders keep the original file names.
+
+| Thesis name | File name | Role |
+|---|---|---|
+| T1 | `mad76` | training track 1 (MAD76 track of the reference paper) |
+| T2, T3, T4, T5 | `map2`, `map4`, `map6`, `map8` | training tracks 2–5 |
+| V1, V2 | `newmap`, `x5` | validation tracks |
+| H1, H2, H3 | `map3`, `map5`, `map7` | held-out test tracks (H3: the only one with sharp corners) |
+| H4, H5, H6 | `x6`, `z1`, `z8` | generated held-out test tracks |
+
+Terms: *slow-moving* opponent = below 0.15 m/s, *stationary* = standing still, *opponent-free control* = the same test drives without an opponent, *throttle safety filter* = `shield.py`, *throttle-and-steering safety filter* = `shield2.py`, *time-to-contact penalty* = `--close-pen`, *extended perception range* = `--wide`.
 
 **Limitations (stated in the thesis):** one held-out track with sharp corners, single seeds for some experiments, and no physical experiments.
 
@@ -53,7 +67,7 @@ Live training dashboard:
 |---|---|
 | ![Generalization overview](assets/figures/fig_overview.png) Held-out tracks: effect of each training ingredient | ![Held-out heatmap](assets/figures/fig_heatmap.png) Laps per held-out track and run |
 | ![Attempts summary](assets/figures/fig_attempts_summary.png) Stage 2 attempts: held-out laps and validation collisions | ![Test heatmap](assets/figures/fig_s2_testheat.png) Held-out test of every Stage 2 actor per track |
-| ![Crash before/after](assets/figures/fig_v2_crashes.png) Crash drives without filter and with safety filter v2 | ![Attempt 5 vs 6](assets/figures/fig_att5_vs_att6.png) Attempt 5 vs attempt 6 (wider sensing), same seed |
+| ![Crash before/after](assets/figures/fig_v2_crashes.png) Crash drives without a filter and with the throttle-and-steering filter | ![Attempt 5 vs 6](assets/figures/fig_att5_vs_att6.png) Attempt 5 vs attempt 6 (wider sensing), same seed |
 | ![Series attempt 5](assets/figures/fig_series_att5.png) Monitoring drives, attempt 5 | ![Series attempt 6](assets/figures/fig_series_att6.png) Monitoring drives, attempt 6 |
 
 All figures of the thesis that were produced by this project are in [`assets/figures/`](assets/figures/) (training curves, collisions and violations per run, map catalogue, picture series).
@@ -97,7 +111,7 @@ Training runs (from thesis Appendix A). Each run writes its checkpoints and logs
 | Stage 2, attempt 4 | `python train_gen2.py --init-actor runs/gen_B/actor_last.pt --seed 0 --actor-lr 3e-5 --p-hard 0.5 --near-prob 0.5 --val-drives 48 --out runs/gen2_v4` |
 | Stage 2, attempt 5 | `python train_gen2.py --init-actor runs/gen2_v4/actor_bestval.pt --seed 0 --actor-lr 3e-5 --p-hard 0.5 --stand-frac 0.6 --near-prob 0.5 --close-pen 0.5 --close-T 0.6 --val-drives 48 --max-episodes 1500 --out runs/gen2_v5` |
 | Stage 2, attempt 5, seed 1 | same with `--seed 1 --out runs/gen2_v5_s1` |
-| Stage 2, attempt 6 (wider sensing) | same as attempt 5 with `--wide --out runs/gen2_v6` (and `--seed 1 --out runs/gen2_v6_s1`) |
+| Stage 2, attempt 6 (extended perception) | same as attempt 5 with `--wide --out runs/gen2_v6` (and `--seed 1 --out runs/gen2_v6_s1`) |
 
 Evaluation of a trained actor on held-out tracks, solo and with one opponent:
 ```bash
@@ -110,7 +124,7 @@ python eval_gen2.py --actor runs/gen_B/actor_last.pt --maps all
 - `train_gen.py`, `train_gen_B.py`, `train_gen2.py`: training (experiments A, B/C and Stage 2)
 - `eval_gen.py`, `eval_gen2.py`: held-out evaluation (solo and with opponent)
 - `shield.py`: rule-based safety filter (throttle only) on top of a trained actor
-- `shield2.py`: safety filter version 2: the throttle rule plus evasive steering away from an opponent in the path
+- `shield2.py`: throttle-and-steering safety filter: the throttle rule plus evasive steering away from an opponent in the path
 - `diag_g2.py`: collision analysis on the validation tracks, with or without the filter
 - `agent_io.py`: loads actors with 19 or 29 inputs; widens a 19-input actor for attempt 6 (new input weights start at zero)
 - `view_drive.py`: watch (and optionally save) one drive live
