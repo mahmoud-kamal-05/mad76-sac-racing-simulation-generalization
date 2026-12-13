@@ -10,6 +10,8 @@ import argparse, csv, glob, os, shutil, zipfile
 ap = argparse.ArgumentParser()
 ap.add_argument("--repo", required=True); ap.add_argument("--zips", required=True)
 ap.add_argument("--drives", default="media/drives")
+ap.add_argument("--no-zips", action="store_true", help="only copy the key videos (no release zips)")
+ap.add_argument("--rerender", action="store_true", help="render each key drive again (current renderer) before copying it")
 a = ap.parse_args()
 NAME = {"mad76": "T1", "map2": "T2", "map4": "T3", "map6": "T4", "map8": "T5", "newmap": "V1", "x5": "V2",
         "map3": "H1", "map5": "H2", "map7": "H3", "x6": "H4", "z1": "H5", "z8": "H6"}
@@ -67,12 +69,18 @@ for r in idx(f"{D}/gen2_v3_actor_last/test/nofilter"):
 out = os.path.join(os.path.expanduser(a.repo), "assets", "videos", "drives"); os.makedirs(out, exist_ok=True)
 with open(os.path.join(out, "README.md"), "w") as f:
     f.write("# Key drive videos\n\nTop view of single drives of the held-out test (H1-H6) and of the validation maps (V1, V2), rendered from the recorded drives. "
-            "Track names as in the thesis (see the main README). Ego car blue, opponent red. All other drives are in the GitHub Release [`drive-videos`](https://github.com/mahmoud-kamal-05/mad76-sac-racing-simulation-generalization/releases/tag/drive-videos).\n\n| Video | What it shows |\n|---|---|\n")
+            "Track names as in the thesis (see the main README). Road surface light grey with its edges; ego car blue (red while a safety filter acts, magenta while its rear axle is outside the road), opponent orange. All other drives are in the GitHub Release [`drive-videos`](https://github.com/mahmoud-kamal-05/mad76-sac-racing-simulation-generalization/releases/tag/drive-videos).\n\n| Video | What it shows |\n|---|---|\n")
     for src, short, desc in picks:
+        if a.rerender:
+            import re, subprocess, sys
+            m = re.match(r"(.+)_drive(\d+)\.mp4$", os.path.basename(src))
+            subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "render_drives.py"),
+                            os.path.dirname(src), "--pick", f"{m.group(1)}:{int(m.group(2))}", "--force"], check=True)
         shutil.copy2(src, os.path.join(out, short)); f.write(f"| [{short}]({short}) | {desc} |\n")
 print(f"{len(picks)} key videos copied to {out}")
 
 # zips for the release (videos are already compressed, so they are stored); skip copies of earlier checkpoints
+if a.no_zips: raise SystemExit(0)
 os.makedirs(os.path.expanduser(a.zips), exist_ok=True)
 dirs = sorted({os.path.dirname(p) for p in glob.glob(f"{D}/**/index.csv", recursive=True)})
 dirs = [d for d in dirs if "backup" not in d]
