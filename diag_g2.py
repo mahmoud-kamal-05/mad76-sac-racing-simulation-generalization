@@ -8,6 +8,8 @@ from env_gen2 import MAD76GenEnvOpp, R_SENSE
 from genlib import load_tracks
 from shield import Shield
 from shield2 import Shield2
+from shield3 import BoundaryFilter, CombinedFilter
+from opponents import collide
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--actor", required=True)
@@ -19,18 +21,25 @@ ap.add_argument("--lat", type=float, default=0.035)
 ap.add_argument("--version", type=int, default=1, help="1: throttle only, 2: throttle + evasive steering")
 ap.add_argument("--t-act", type=float, default=0.8, help="version 2: time to contact that starts the evasive steering [s]")
 ap.add_argument("--clear", type=float, default=0.07, help="version 2: lateral distance to keep from the opponent [m]")
+ap.add_argument("--n-opp", type=int, default=1, help="number of opponents (Stage 3: 3)")
+ap.add_argument("--horizon", type=int, default=12, help="versions 3 and 4: prediction horizon [steps]")
+ap.add_argument("--edge", type=float, default=0.0, help="versions 3 and 4: extra margin to the road edge [m]")
 a = ap.parse_args()
 T = load_tracks(); ag, WIDE = load_agent(a.actor)
 print(f"actor {a.actor} | maps {a.maps} | {a.drives} drives per map | sensing range {R_SENSE} m")
 rows = []
 for hw in a.headway:
-    sh = (Shield2(headway=hw, lat=a.lat, t_act=a.t_act, clear=a.clear) if a.version == 2 else Shield(headway=hw, lat=a.lat)) if hw > 0 else None
+    mkf = {1: lambda: Shield(headway=hw, lat=a.lat), 2: lambda: Shield2(headway=hw, lat=a.lat, t_act=a.t_act, clear=a.clear),
+           3: lambda: BoundaryFilter(horizon=a.horizon, edge=a.edge),
+           4: lambda: CombinedFilter(headway=hw, lat=a.lat, t_act=a.t_act, clear=a.clear, horizon=a.horizon, edge=a.edge)}
+    sh = mkf[a.version]() if (hw > 0 or a.version == 3) else None
     S = collections.Counter(); per = collections.defaultdict(collections.Counter); lt = []
     for n in a.maps:
-        tk = T[n]; env = MAD76GenEnvOpp([tk], tk0.kappa_max, random_start=False, max_steps=int(tk.L * 160) + 200, n_opp=1, wide=WIDE)
+        tk = T[n]; env = MAD76GenEnvOpp([tk], tk0.kappa_max, random_start=False, max_steps=int(tk.L * 160) + 200, n_opp=a.n_opp, wide=WIDE)
         for i in range(a.drives):
             o, _ = env.reset(seed=40000 + i, options={"track": tk, "s0": float(tk.L * i / a.drives)})
-            op = env.opps[0]; mode = "stand" if op.mode == "stand" else ("crawl" if op.v_ref < 0.15 else "normal")
+            kind = lambda q: "stand" if q.mode == "stand" else ("crawl" if q.v_ref < 0.15 else "normal")
+            op = env.opps[0]; mode = kind(op)
             prog, prev, seen, a1h, res = 0.0, env.s5, None, [], "timeout"
             while True:
                 act = ag.act(o, deterministic=True)
@@ -41,6 +50,8 @@ for hw in a.headway:
                 so, s3o, _ = tk.frenet(op.x[1:3], op.x[3]); ds = (so - env.s5 + tk.L / 2) % tk.L - tk.L / 2
                 if seen is None and 0.0 < ds < R_SENSE: seen = env.n
                 if inf["collision"]:
+                    hit = [q for q in env.opps if collide(env.x, q.x)]
+                    if hit: op = hit[0]; mode = kind(op); so, s3o, _ = tk.frenet(op.x[1:3], op.x[3]); ds = (so - env.s5 + tk.L / 2) % tk.L - tk.L / 2
                     res = "collision"; k = int(round(1.0 / dy.Ts))
                     rows.append(dict(headway=hw, map=n, start=i, mode=mode, opp_v_ref=round(float(op.v_ref), 3),
                                      gap_ds=round(float(ds), 3), lat=round(float(s3o - env.s3), 3),

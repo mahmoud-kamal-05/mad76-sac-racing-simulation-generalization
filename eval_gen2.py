@@ -14,20 +14,26 @@ ap.add_argument("--lat", type=float, default=0.035, help="safety filter lateral 
 ap.add_argument("--version", type=int, default=1, help="safety filter version: 1 throttle only, 2 throttle + evasive steering")
 ap.add_argument("--t-act", type=float, default=0.8, help="version 2: time to contact that starts the evasive steering [s]")
 ap.add_argument("--clear", type=float, default=0.07, help="version 2: lateral distance to keep from the opponent [m]")
+ap.add_argument("--n-opp", type=int, default=1, help="number of opponents (Stage 3: 3)")
+ap.add_argument("--horizon", type=int, default=12, help="versions 3 and 4: prediction horizon of the track-boundary check [steps]")
+ap.add_argument("--edge", type=float, default=0.0, help="versions 3 and 4: extra margin to the road edge [m]")
 a = ap.parse_args()
 T = load_tracks(); names = [n for n in T if n != "mad76"] if a.maps == ["all"] else a.maps
 ag, WIDE = load_agent(a.actor)
 SH = None
-if a.headway > 0:
+if a.headway > 0 or a.version == 3:
     from shield import Shield
     from shield2 import Shield2
-    SH = Shield2(headway=a.headway, lat=a.lat, t_act=a.t_act, clear=a.clear) if a.version == 2 else Shield(headway=a.headway, lat=a.lat)
-print("safety filter:", "off" if SH is None else f"on (version {a.version}), headway {a.headway} s, lateral {a.lat} m" + (f", t_act {a.t_act} s, clear {a.clear} m" if a.version == 2 else ""))
-print(f"actor {a.actor} | s5 OFF | kappa_ref {tk0.kappa_max:.1f} | {a.starts} starts per map | opponents {0 if a.no_opp else 1}\n")
+    from shield3 import BoundaryFilter, CombinedFilter
+    SH = {1: lambda: Shield(headway=a.headway, lat=a.lat), 2: lambda: Shield2(headway=a.headway, lat=a.lat, t_act=a.t_act, clear=a.clear),
+          3: lambda: BoundaryFilter(horizon=a.horizon, edge=a.edge),
+          4: lambda: CombinedFilter(headway=a.headway, lat=a.lat, t_act=a.t_act, clear=a.clear, horizon=a.horizon, edge=a.edge)}[a.version]()
+print("safety filter:", "off" if SH is None else f"on (version {a.version}), headway {a.headway} s, lateral {a.lat} m" + (f", t_act {a.t_act} s, clear {a.clear} m" if a.version in (2, 4) else "") + (f", horizon {a.horizon} steps, edge {a.edge} m" if a.version in (3, 4) else ""))
+print(f"actor {a.actor} | s5 OFF | kappa_ref {tk0.kappa_max:.1f} | {a.starts} starts per map | opponents {0 if a.no_opp else a.n_opp}\n")
 print(f"{'map':8s} {'L [m]':>6s} {'laps done':>10s} {'collisions':>11s} {'left track':>11s} {'rear out':>9s} {'lap frac':>9s} {'lap time':>9s}")
 rows, fr_all = [], []
 for n in names:
-    tk = T[n]; env = MAD76GenEnvOpp([tk], tk0.kappa_max, random_start=False, max_steps=int(tk.L * 160) + 200, n_opp=0 if a.no_opp else 1, wide=WIDE)
+    tk = T[n]; env = MAD76GenEnvOpp([tk], tk0.kappa_max, random_start=False, max_steps=int(tk.L * 160) + 200, n_opp=0 if a.no_opp else a.n_opp, wide=WIDE)
     laps = cols = outs = rear = 0; fr = []; lt = []
     for i in range(a.starts):
         o, _ = env.reset(seed=20_000 + i, options={"track": tk, "s0": float(tk.L * i / a.starts)})

@@ -21,6 +21,7 @@ ap.add_argument("--video-map", default="map7")
 ap.add_argument("--starts", type=int, default=4)
 ap.add_argument("--speed", type=float, default=4.0)
 ap.add_argument("--once", action="store_true")
+ap.add_argument("--n-opp", type=int, default=1, help="number of opponents (Stage 3: 3)")
 a = ap.parse_args()
 media = os.path.join(a.run_dir, "live_media"); hist = os.path.join(a.run_dir, "history")
 os.makedirs(media, exist_ok=True); os.makedirs(hist, exist_ok=True)
@@ -28,13 +29,13 @@ T = load_tracks()
 if a.video_map not in a.maps: a.maps.append(a.video_map)
 
 def rollout(ag, tk, i, wide=False):
-    env = MAD76GenEnvOpp([tk], tk0.kappa_max, random_start=False, max_steps=int(tk.L * 160) + 200, n_opp=1, wide=wide)
+    env = MAD76GenEnvOpp([tk], tk0.kappa_max, random_start=False, max_steps=int(tk.L * 160) + 200, n_opp=a.n_opp, wide=wide)
     o, _ = env.reset(seed=20_000 + i, options={"track": tk, "s0": float(tk.L * i / a.starts)})
-    E, P = [env.x.copy()], [env.opps[0].x.copy()]; prog, prev, ended = 0.0, env.s5, "timeout"
+    E, P = [env.x.copy()], [np.array([q.x.copy() for q in env.opps])]; prog, prev, ended = 0.0, env.s5, "timeout"
     while True:
         o, r, te, tr, inf = env.step(ag.act(o, deterministic=True))
         prog += (inf["s5"] - prev + tk.L / 2) % tk.L - tk.L / 2; prev = inf["s5"]
-        E.append(env.x.copy()); P.append(env.opps[0].x.copy())
+        E.append(env.x.copy()); P.append(np.array([q.x.copy() for q in env.opps]))
         if inf["collision"]: ended = "collision"; break
         if prog >= tk.L: ended = "LAP DONE"; break
         if te: ended = "left track"; break
@@ -62,12 +63,12 @@ def process(path, tag):
         ax = axs[k // cols, k % cols]; base(ax, T[n])
         for i in range(a.starts):
             r = R[(n, i)]; sc = ax.scatter(r["E"][:, 1], r["E"][:, 2], c=r["E"][:, 0], s=4, cmap="viridis", vmin=0, vmax=0.55, zorder=4)
-        ax.plot(R[(n, 0)]["P"][:, 1], R[(n, 0)]["P"][:, 2], "--", color="red", lw=1.2, zorder=3)
+        for j in range(R[(n, 0)]["P"].shape[1]): ax.plot(R[(n, 0)]["P"][:, j, 1], R[(n, 0)]["P"][:, j, 2], "--", color="red", lw=1.2, zorder=3)
         out = [R[(n, i)]["ended"] for i in range(a.starts)]
         ax.set_title(f"{n}: laps {out.count('LAP DONE')}/{a.starts}, collisions {out.count('collision')}", fontsize=9)
     for k in range(len(a.maps), rows * cols): axs[k // cols, k % cols].axis("off")
     fig.colorbar(sc, ax=axs, label="speed [m/s]", shrink=0.7)
-    fig.suptitle(f"{tag}: trajectories coloured by speed (dashed red = opponent, start 0) - {stamp}")
+    fig.suptitle(f"{tag}: trajectories coloured by speed (dashed red = opponents, start 0) - {stamp}")
     tmp = os.path.join(media, "tmp_trajectories.png"); fig.savefig(tmp, dpi=100); plt.close(fig); put(tmp, "trajectories.png")
     fig, ax = plt.subplots(1, 2, figsize=(12, 4.5))
     fr = [100 * np.mean([R[(n, i)]["frac"] for i in range(a.starts)]) for n in a.maps]
@@ -77,12 +78,13 @@ def process(path, tag):
     tk = T[a.video_map]; r = R[(a.video_map, 0)]
     fig, ax = plt.subplots(figsize=(7, 6)); base(ax, tk)
     trail = ax.scatter([], [], c=[], s=6, cmap="viridis", vmin=0, vmax=0.55, zorder=4)
-    ego = Polygon(np.zeros((4, 2)), closed=True, fc="white", ec="k", lw=1, zorder=5); opp = Polygon(np.zeros((4, 2)), closed=True, fc="red", ec="k", lw=1, zorder=5)
-    ax.add_patch(ego); ax.add_patch(opp); ttl = ax.set_title(""); stride = 4
+    ego = Polygon(np.zeros((4, 2)), closed=True, fc="white", ec="k", lw=1, zorder=5)
+    opps = [Polygon(np.zeros((4, 2)), closed=True, fc="red", ec="k", lw=1, zorder=5) for _ in range(r["P"].shape[1])]
+    ax.add_patch(ego); [ax.add_patch(q) for q in opps]; ttl = ax.set_title(""); stride = 4
     def upd(f):
         k = min(f * stride, len(r["E"]) - 1)
         trail.set_offsets(r["E"][:k + 1, 1:3]); trail.set_array(r["E"][:k + 1, 0])
-        ego.set_xy(corners(r["E"][k])); opp.set_xy(corners(r["P"][k]))
+        ego.set_xy(corners(r["E"][k])); [q.set_xy(corners(r["P"][k][j])) for j, q in enumerate(opps)]
         ttl.set_text(f"{tag} | {a.video_map} | t={k * dy.Ts:.1f}s" + (f" -> {r['ended']}" if k == len(r["E"]) - 1 else ""))
         return []
     anim = FuncAnimation(fig, upd, frames=len(r["E"]) // stride + 1, blit=False)

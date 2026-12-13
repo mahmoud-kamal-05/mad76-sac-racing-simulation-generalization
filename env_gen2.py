@@ -9,6 +9,7 @@ from track_multi import wrap
 from opponents import collide
 
 R_SENSE, BEHIND = 0.30, 0.05
+FREE_BEHIND = 0.60   # Stage 3: free distance kept behind the ego car at the start [m]
 # attempt 6 (wide=True): 10 extra inputs appended to the 19 above, the original 19 stay unchanged
 R_WIDE, BEHIND_WIDE, VLAT_NORM = 0.50, 0.15, 0.20
 OBS_DIM, OBS_DIM_WIDE = 19, 29
@@ -93,9 +94,21 @@ class MAD76GenEnvOpp(MAD76GenEnv):
         rng, L = self.np_random, self.tk.L
         hi = min(1.2, 0.5 * L)
         ahead = float(rng.uniform(0.25, min(0.6, hi))) if (self.near_prob > 0 and rng.random() < self.near_prob) else float(rng.uniform(0.25, hi))
-        for _ in range(self.n_opp):
-            o = OppG(rng); self._place(o, (self.s5 + ahead) % L); self.opps.append(o)
-            ahead += float(rng.uniform(0.3, 0.5))
+        if self.n_opp <= 1:                     # one opponent: unchanged (same random draws as in Stage 2)
+            for _ in range(self.n_opp):
+                o = OppG(rng); self._place(o, (self.s5 + ahead) % L); self.opps.append(o)
+                ahead += float(rng.uniform(0.3, 0.5))
+            return self._obs(), info
+        # several opponents (Stage 3): gaps of 0.3-0.5 m between them; on a short track the positions are compressed
+        # so that the last opponent stays at least FREE_BEHIND ahead of the ego car's start (no car on top of the ego car)
+        pos = [ahead]
+        for _ in range(self.n_opp - 1):
+            pos.append(pos[-1] + float(rng.uniform(0.3, 0.5)))
+        top = L - FREE_BEHIND
+        if pos[-1] > top:
+            pos = [0.25 + (p - pos[0]) * (top - 0.25) / max(pos[-1] - pos[0], 1e-9) for p in pos]
+        for p in pos:
+            o = OppG(rng); self._place(o, (self.s5 + p) % L); self.opps.append(o)
         return self._obs(), info
 
     def _obs(self):
