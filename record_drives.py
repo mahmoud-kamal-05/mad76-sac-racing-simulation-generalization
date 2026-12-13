@@ -18,6 +18,10 @@ ap.add_argument("--set", choices=list(SETS), default="val")
 ap.add_argument("--headway", type=float, nargs="+", default=[0.0], help="0 = no filter")
 ap.add_argument("--lat", type=float, default=0.035)
 ap.add_argument("--no-opp", action="store_true", help="solo control")
+ap.add_argument("--n-opp", type=int, default=1, help="number of opponents (Stage 3: 3)")
+ap.add_argument("--version", type=int, default=1, help="filter: 1 throttle, 2 throttle + steering, 3 track boundary, 4 combined")
+ap.add_argument("--t-act", type=float, default=0.8); ap.add_argument("--clear", type=float, default=0.09)
+ap.add_argument("--horizon", type=int, default=12)
 ap.add_argument("--out", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "media", "drives"))
 a = ap.parse_args()
 maps, n_drives, seed0 = SETS[a.set]
@@ -25,15 +29,24 @@ from agent_io import load_agent
 T = load_tracks(); ag, WIDE = load_agent(a.actor)
 actor_tag = os.path.basename(os.path.dirname(a.actor)) + "_" + os.path.splitext(os.path.basename(a.actor))[0]
 HEAD = ["t_s", "ego_x", "ego_y", "ego_yaw", "ego_v", "throttle_actor", "throttle_applied", "steering", "filter_braking",
-        "opp_x", "opp_y", "opp_yaw", "opp_v", "gap_ds", "lateral", "opp_lane_change", "lap_frac"]
+        "opp_x", "opp_y", "opp_yaw", "opp_v", "gap_ds", "lateral", "opp_lane_change", "lap_frac"] + \
+       ([f"opp{j}_{c}" for j in range(2, a.n_opp + 1) for c in ("x", "y", "yaw")] if a.n_opp > 1 and not a.no_opp else [])
 for hw in a.headway:
-    sh = Shield(headway=hw, lat=a.lat) if hw > 0 else None
-    ftag = "solo" if a.no_opp else ("nofilter" if not sh else f"filter_hw{hw:.1f}_lat{a.lat:.3f}")
+    if a.version == 1:
+        sh = Shield(headway=hw, lat=a.lat) if hw > 0 else None
+        ftag = "solo" if a.no_opp else ("nofilter" if not sh else f"filter_hw{hw:.1f}_lat{a.lat:.3f}")
+    else:
+        from shield2 import Shield2
+        from shield3 import BoundaryFilter, CombinedFilter
+        sh = {2: lambda: Shield2(headway=hw, lat=a.lat, t_act=a.t_act, clear=a.clear), 3: lambda: BoundaryFilter(horizon=a.horizon),
+              4: lambda: CombinedFilter(headway=hw, lat=a.lat, t_act=a.t_act, clear=a.clear, horizon=a.horizon)}[a.version]()
+        ftag = ("solo_" if a.no_opp else "") + f"filter{a.version}" + (f"_h{a.horizon}" if a.version >= 3 else "")
+    if a.n_opp > 1 and not a.no_opp: ftag = f"{a.n_opp}opp_" + ftag
     d = os.path.join(a.out, actor_tag, a.set, ftag); os.makedirs(d, exist_ok=True)
     index, tot = [], {}
     for n in maps:
         tk = T[n]
-        env = MAD76GenEnvOpp([tk], tk0.kappa_max, random_start=False, max_steps=int(tk.L * 160) + 200, n_opp=0 if a.no_opp else 1, wide=WIDE)
+        env = MAD76GenEnvOpp([tk], tk0.kappa_max, random_start=False, max_steps=int(tk.L * 160) + 200, n_opp=0 if a.no_opp else a.n_opp, wide=WIDE)
         for i in range(n_drives):
             o, _ = env.reset(seed=seed0 + i, options={"track": tk, "s0": float(tk.L * i / n_drives)})
             op = env.opps[0] if env.opps else None
@@ -42,7 +55,7 @@ for hw in a.headway:
             while True:
                 raw = np.asarray(ag.act(o, deterministic=True), np.float32).reshape(2)
                 act = sh.filter(env, raw) if sh else raw
-                br = int(sh is not None and act[0] < raw[0] - 1e-6); nb += br
+                br = int(sh is not None and (act[0] < raw[0] - 1e-6 or (a.version >= 2 and abs(act[1] - raw[1]) > 1e-6))); nb += br
                 o, r, te, tr, inf = env.step(act)
                 prog += (inf["s5"] - prev + tk.L / 2) % tk.L - tk.L / 2; prev = inf["s5"]
                 if op is not None:
@@ -53,7 +66,8 @@ for hw in a.headway:
                     oppv = ["", "", "", "", "", "", 0]
                 rows.append([round(env.n * dy.Ts, 3), round(float(env.x[1]), 4), round(float(env.x[2]), 4), round(float(env.x[3]), 4),
                              round(float(env.x[0]), 3), round(float(raw[0]), 3), round(float(act[0]), 3), round(float(act[1]), 3), br]
-                            + oppv + [round(prog / tk.L, 4)])
+                            + oppv + [round(prog / tk.L, 4)]
+                            + [v for q in env.opps[1:] for v in (round(float(q.x[1]), 4), round(float(q.x[2]), 4), round(float(q.x[3]), 4))])
                 if inf["collision"]: result = "collision"; break
                 if prog >= tk.L: result = "lap"; break
                 if te: result = "left_road"; break

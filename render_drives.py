@@ -51,6 +51,9 @@ for d in dirs:
         ego0, = ax0.plot([], [], "o", color="tab:blue", ms=6); opp0, = ax0.plot([], [], "o", color="tab:orange", ms=6)
         trail, = ax1.plot([], [], "-", color="tab:blue", lw=1, alpha=0.5)
         egoP = Polygon(car(0, 0, 0), color="tab:blue"); oppP = Polygon(car(0, 0, 0), color="tab:orange", visible=has_opp)
+        extra = sorted({k[:-2] for k in rows[0] if k.startswith("opp") and k.endswith("_x") and k != "opp_x"})   # Stage 3: opp2, opp3
+        exP = [Polygon(car(0, 0, 0), color="tab:orange") for _ in extra]; ex0 = [ax0.plot([], [], "o", color="tab:orange", ms=6)[0] for _ in extra]
+        for p in exP: ax1.add_patch(p)
         sense = Circle((0, 0), 0.30, fill=False, ls=":", color="tab:blue")
         for p in (egoP, oppP, sense): ax1.add_patch(p)
         info = ax1.text(0.02, 0.98, "", transform=ax1.transAxes, va="top", family="monospace", fontsize=9,
@@ -66,12 +69,14 @@ for d in dirs:
             ego0.set_data([ex], [ey])
             H = np.array([(float(x["ego_x"]), float(x["ego_y"])) for x in rows[max(0, j - 400):j + 1]]); trail.set_data(H[:, 0], H[:, 1])
             txt = (f"t {float(q['t_s']):5.2f} s   lap {100 * float(q['lap_frac']):5.1f} %\n"
-                   f"ego speed {float(q['ego_v']):.2f} m/s   throttle {float(q['throttle_applied']):+.2f}" + ("  FILTER BRAKING" if br else ""))
+                   f"ego speed {float(q['ego_v']):.2f} m/s   throttle {float(q['throttle_applied']):+.2f}" + ("  FILTER ACTIVE" if br else ""))
             if has_opp:
                 ox, oy = float(q["opp_x"]), float(q["opp_y"])
                 oppP.set_xy(car(ox, oy, float(q["opp_yaw"]))); opp0.set_data([ox], [oy])
                 txt += (f"\nopp speed {float(q['opp_v']):.2f} m/s   gap {float(q['gap_ds']):+.3f} m   lateral {float(q['lateral']):+.3f} m"
                         + ("\nopponent changing lane" if q["opp_lane_change"] == "1" else ""))
+            for e, P_, P0 in zip(extra, exP, ex0):
+                P_.set_xy(car(float(q[e + "_x"]), float(q[e + "_y"]), float(q[e + "_yaw"]))); P0.set_data([float(q[e + "_x"])], [float(q[e + "_y"])])
             if j == len(rows) - 1: txt += f"\n\n>>> {r['result'].upper()}"
             info.set_text(txt)
             ax1.set_xlim(ex - a.zoom / 2, ex + a.zoom / 2); ax1.set_ylim(ey - a.zoom / 2, ey + a.zoom / 2)

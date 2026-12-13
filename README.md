@@ -135,6 +135,7 @@ python eval_gen2.py --actor runs/gen_B/actor_last.pt --maps all
 - `shield.py`: rule-based safety filter (throttle only) on top of a trained actor
 - `shield2.py`: throttle-and-steering safety filter: the throttle rule plus evasive steering away from an opponent in the path
 - `shield3.py`: track-boundary safety filter (predicts the car in the vehicle model and corrects actions that would leave the road) and the combined filter (throttle, evasive steering and track boundary)
+- `tools/s3_media.sh`: pictures and videos of Stage 3 before training (starting actors with three opponents) and after training (final actors, with and without the new filters)
 - `tools/run_s3.sh`: Stage 3 on several tracks (three opponents, two runs started from the best Stage 2 actors), with all tests and the choice of the new filters
 - `diag_g2.py`: collision analysis on the validation tracks, with or without the filter
 - `agent_io.py`: loads actors with 19 or 29 inputs; widens a 19-input actor for attempt 6 (new input weights start at zero)
