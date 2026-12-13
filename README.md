@@ -61,6 +61,8 @@ Terms: *slow-moving* opponent = below 0.15 m/s, *stationary* = standing still, *
 
 Videos: [`laps.mp4`](assets/videos/laps.mp4) · [`mad76_compare.mp4`](assets/videos/mad76_compare.mp4) · [`stage2_50laps.mp4`](assets/videos/stage2_50laps.mp4) · per-map comparisons in `assets/videos/`
 
+**Drive videos of the Stage 2 tests.** Every recorded test and validation drive of the Stage 2 actors (1,329 drives, top view, ego car blue, opponent red) was rendered as a video. A selection of key drives (the best actor on the sharp track H3, the same drive without and with the throttle safety filter, a collision with a stationary opponent, and others) is in [`assets/videos/drives/`](assets/videos/drives/) with an index. All drives, sorted by actor, evaluation set and filter setting, are in the release [`drive-videos`](https://github.com/mahmoud-kamal-05/mad76-sac-racing-simulation-generalization/releases/tag/drive-videos) (zip files; each folder has an `index.csv` with the track, start, opponent type and result of every drive). Video file names use the original track file names (see the track table above).
+
 Live training dashboard:
 
 ![Dashboard](assets/images/live-dashboard3.png)
@@ -137,6 +139,7 @@ python eval_gen2.py --actor runs/gen_B/actor_last.pt --maps all
 - `view_drive.py`: watch (and optionally save) one drive live
 - `record_drives.py`, `render_drives.py`: record every drive of an evaluation set step by step, then render videos from the recordings
 - `save_crash_drives.py`: save every collision of a diagnostic run as a video, without and with the filter
+- `tools/publish_videos.py`: copies the key drive videos into `assets/videos/drives/` and packs all drive videos into zip files for the release
 - `make_series.py`: figure series (grid of checkpoint pictures or dashboard captures over training) for one run
 - `collect_for_thesis.py`: gather reduced-size dashboard captures, checkpoint pictures and training tables of every run into one zip for the thesis figures
 - `results/`: summaries of the diagnostic and test runs
