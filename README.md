@@ -31,7 +31,9 @@ With the last checkpoints of three seeds, experiment B completed all drives on e
 
 **7. Crash analysis and throttle-and-steering safety filter.** All 13 remaining collisions of the best actor were analysed step by step; none was unavoidable (6 stationary or slow-moving opponents in the path, 4 overtaking manoeuvres that were too narrow, 3 opponent lane changes during an overtake). A second filter adds evasive steering around an opponent in the path; chosen on V1 and V2, it completed **44 of 48** with both seeds of attempt 5 (no filter: 44 and 39; throttle filter: 45 and 43). It equalised the seeds but did not reach 48 of 48.
 
-**8. Attempt 6: extended perception range.** Same as attempt 5 (same start network, reward, opponents, budget and seeds), but the car also sees 0.15 m behind to 0.50 m ahead and the opponents' lateral speed (29 inputs; the new weights start at zero). Validation-selected actors: **41/48** and **37/48** against 44 and 39 in attempt 5; last actors: 41 and 41 against 39 and 36. The extended perception did not improve the result within the same budget, so the best result stays **45/48** (attempt 5, seed 0, throttle filter). An extension of attempt 6 to 4,000 episodes is running (`tools/run_v6x.sh`).
+**8. Attempt 6: extended perception range.** Same as attempt 5 (same start network, reward, opponents, budget and seeds), but the car also sees 0.15 m behind to 0.50 m ahead and the opponents' lateral speed (29 inputs; the new weights start at zero). Validation-selected actors: **41/48** and **37/48** against 44 and 39 in attempt 5; last actors: 41 and 41 against 39 and 36. The extended perception did not improve the result within the same budget, so the best result stays **45/48** (attempt 5, seed 0, throttle filter).
+
+**9. Attempt 6 continued to 4,000 episodes.** Both seeds of attempt 6 were continued from 1,500 to 4,000 episodes in a copy of their run folders (`tools/run_v6x.sh`; about 18.3 h and 17.7 h for all 4,000 episodes). The validation-selected actors completed **42/48** (seed 0, now from episode 1,792) and **37/48** (seed 1, still the actor of episode 128), and **44/48** and 39–40/48 with the safety filters. The last actors went in different directions: seed 0 fell to **28/48** (19 collisions), seed 1 stayed at **41/48**. The opponent-free control stayed at 48/48 for all four actors. Longer training did not help, and validation-based selection protected the reported result from the decline of seed 0. The best result stays **45/48**.
 
 ### Track names used in the thesis
 
@@ -67,8 +69,9 @@ Live training dashboard:
 |---|---|
 | ![Generalization overview](assets/figures/fig_overview.png) Held-out tracks: effect of each training ingredient | ![Held-out heatmap](assets/figures/fig_heatmap.png) Laps per held-out track and run |
 | ![Attempts summary](assets/figures/fig_attempts_summary.png) Stage 2 attempts: held-out laps and validation collisions | ![Test heatmap](assets/figures/fig_s2_testheat.png) Held-out test of every Stage 2 actor per track |
-| ![Crash before/after](assets/figures/fig_v2_crashes.png) Crash drives without a filter and with the throttle-and-steering filter | ![Attempt 5 vs 6](assets/figures/fig_att5_vs_att6.png) Attempt 5 vs attempt 6 (wider sensing), same seed |
+| ![Crash before/after](assets/figures/fig_v2_crashes.png) Crash drives without a filter and with the throttle-and-steering filter | ![Attempt 5 vs 6](assets/figures/fig_att5_vs_att6.png) Attempt 5 vs attempt 6 (extended perception range), same seed |
 | ![Series attempt 5](assets/figures/fig_series_att5.png) Monitoring drives, attempt 5 | ![Series attempt 6](assets/figures/fig_series_att6.png) Monitoring drives, attempt 6 |
+| ![Attempt 6 over 4,000 episodes](assets/figures/fig_att6x_training.png) Attempt 6 over 4,000 episodes: validation return and training outcomes | ![Series attempt 6 continued](assets/figures/fig_series_att6x.png) Monitoring drives, attempt 6 continued (episodes 1,792 to 3,968) |
 
 All figures of the thesis that were produced by this project are in [`assets/figures/`](assets/figures/) (training curves, collisions and violations per run, map catalogue, picture series).
 
@@ -112,6 +115,7 @@ Training runs (from thesis Appendix A). Each run writes its checkpoints and logs
 | Stage 2, attempt 5 | `python train_gen2.py --init-actor runs/gen2_v4/actor_bestval.pt --seed 0 --actor-lr 3e-5 --p-hard 0.5 --stand-frac 0.6 --near-prob 0.5 --close-pen 0.5 --close-T 0.6 --val-drives 48 --max-episodes 1500 --out runs/gen2_v5` |
 | Stage 2, attempt 5, seed 1 | same with `--seed 1 --out runs/gen2_v5_s1` |
 | Stage 2, attempt 6 (extended perception) | same as attempt 5 with `--wide --out runs/gen2_v6` (and `--seed 1 --out runs/gen2_v6_s1`) |
+| Stage 2, attempt 6 continued to 4,000 episodes | `bash tools/run_v6x.sh` (copies each run folder, continues it with `--max-episodes 4000 --resume`, then runs all tests) |
 
 Evaluation of a trained actor on held-out tracks, solo and with one opponent:
 ```bash
