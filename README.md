@@ -35,6 +35,8 @@ With the last checkpoints of three seeds, experiment B completed all drives on e
 
 **9. Attempt 6 continued to 4,000 episodes.** Both seeds of attempt 6 were continued from 1,500 to 4,000 episodes in a copy of their run folders (`tools/run_v6x.sh`; about 18.3 h and 17.7 h for all 4,000 episodes). The validation-selected actors completed **42/48** (seed 0, now from episode 1,792) and **37/48** (seed 1, still the actor of episode 128), and **44/48** and 39–40/48 with the safety filters. The last actors went in different directions: seed 0 fell to **28/48** (19 collisions), seed 1 stayed at **41/48**. The opponent-free control stayed at 48/48 for all four actors. Longer training did not help, and validation-based selection protected the reported result from the decline of seed 0. The best result stays **45/48**.
 
+**10. Speeds in the held-out test.** All 23 Stage 2 actors were driven again through the 48 test drives while recording the ego speed (`tools/test_speeds.py`, data in `data/test_speeds/`); laps and collisions matched the reported tests exactly. The ego car averaged **0.397–0.473 m/s**, 1.4–1.7 times a normal-speed opponent (0.281 m/s) and 5–6 times a slow-moving one (0.078 m/s), so it overtakes in almost every drive. It hardly slowed down behind a slow car (at most 0.018 m/s difference), and its speed says little about how many laps it completes (correlation 0.19).
+
 ### Track names used in the thesis
 
 The thesis names every track by its role; the code and the run folders keep the original file names.
@@ -71,6 +73,7 @@ Live training dashboard:
 | ![Attempts summary](assets/figures/fig_attempts_summary.png) Stage 2 attempts: held-out laps and validation collisions | ![Test heatmap](assets/figures/fig_s2_testheat.png) Held-out test of every Stage 2 actor per track |
 | ![Crash before/after](assets/figures/fig_v2_crashes.png) Crash drives without a filter and with the throttle-and-steering filter | ![Attempt 5 vs 6](assets/figures/fig_att5_vs_att6.png) Attempt 5 vs attempt 6 (extended perception range), same seed |
 | ![Series attempt 5](assets/figures/fig_series_att5.png) Monitoring drives, attempt 5 | ![Series attempt 6](assets/figures/fig_series_att6.png) Monitoring drives, attempt 6 |
+| ![Test speeds](assets/figures/fig_test_speeds.png) Ego speed and completed laps in the 48 test drives | |
 | ![Attempt 6 over 4,000 episodes](assets/figures/fig_att6x_training.png) Attempt 6 over 4,000 episodes: validation return and training outcomes | ![Series attempt 6 continued](assets/figures/fig_series_att6x.png) Monitoring drives, attempt 6 continued (episodes 1,792 to 3,968) |
 
 All figures of the thesis that were produced by this project are in [`assets/figures/`](assets/figures/) (training curves, collisions and violations per run, map catalogue, picture series).

@@ -1,0 +1,49 @@
+map,start,opp_type,opp_v_ref,outcome,steps,ego_mean_speed,lap_time
+map3,0,slow-moving,0.092,left track,331,0.4662,
+map3,1,normal,0.254,left track,162,0.4526,
+map3,2,normal,0.172,left track,590,0.4731,
+map3,3,normal,0.299,left track,422,0.4684,
+map3,4,slow-moving,0.1,left track,239,0.4641,
+map3,5,normal,0.323,left track,76,0.4219,
+map3,6,slow-moving,0.041,left track,108,0.4337,
+map3,7,normal,0.357,left track,492,0.4726,
+map5,0,slow-moving,0.092,left track,305,0.4667,
+map5,1,normal,0.254,left track,316,0.4589,
+map5,2,normal,0.172,left track,89,0.4256,
+map5,3,normal,0.299,left track,354,0.4771,
+map5,4,slow-moving,0.1,left track,139,0.4563,
+map5,5,normal,0.323,left track,957,0.4805,
+map5,6,slow-moving,0.041,left track,750,0.4764,
+map5,7,normal,0.357,left track,526,0.4734,
+map7,0,slow-moving,0.092,lap,518,0.468,12.95
+map7,1,normal,0.254,lap,541,0.4577,13.53
+map7,2,normal,0.172,lap,528,0.4665,13.2
+map7,3,normal,0.299,lap,521,0.4634,13.03
+map7,4,slow-moving,0.1,lap,533,0.4603,13.33
+map7,5,normal,0.323,lap,521,0.4688,13.03
+map7,6,slow-moving,0.041,lap,515,0.4665,12.88
+map7,7,normal,0.357,lap,518,0.4649,12.95
+x6,0,slow-moving,0.092,left track,48,0.3967,
+x6,1,normal,0.254,left track,139,0.4399,
+x6,2,normal,0.172,left track,75,0.4227,
+x6,3,normal,0.299,left track,200,0.4421,
+x6,4,slow-moving,0.1,left track,43,0.3808,
+x6,5,normal,0.323,left track,42,0.3776,
+x6,6,slow-moving,0.041,left track,96,0.4343,
+x6,7,normal,0.357,left track,51,0.39,
+z1,0,slow-moving,0.092,left track,238,0.4656,
+z1,1,normal,0.254,left track,218,0.4416,
+z1,2,normal,0.172,left track,58,0.4003,
+z1,3,normal,0.299,collision,185,0.4245,
+z1,4,slow-moving,0.1,left track,241,0.4568,
+z1,5,normal,0.323,left track,88,0.4262,
+z1,6,slow-moving,0.041,left track,184,0.448,
+z1,7,normal,0.357,left track,146,0.4534,
+z8,0,slow-moving,0.092,left track,47,0.3984,
+z8,1,normal,0.254,left track,129,0.4318,
+z8,2,normal,0.172,left track,66,0.4173,
+z8,3,normal,0.299,left track,36,0.3608,
+z8,4,slow-moving,0.1,left track,52,0.4051,
+z8,5,normal,0.323,left track,65,0.4102,
+z8,6,slow-moving,0.041,left track,135,0.4552,
+z8,7,normal,0.357,left track,40,0.3731,
