@@ -280,9 +280,9 @@ body.shot section{padding:14px 16px 16px;background:var(--bg)}
 <section id="sec-visuals">
  <div class="sh"><h2>Live visuals</h2><span class="snapinfo"></span></div>
  <div class="g">
-  <div class="card s6"><div class="ch"><span class="ct">Latest drive</span><span class="cs" id="mt_video">orange = agent, blue = opponent</span></div><div class="cb flush"><div class="mbox" id="m_video"></div></div></div>
+  <div class="card s6"><div class="ch"><span class="ct">Latest drive</span><span class="cs" id="mt_video">white = ego car, red = opponents</span></div><div class="cb flush"><div class="mbox" id="m_video"></div></div></div>
   <div class="card s6"><div class="ch"><span class="ct">Return and speed statistics</span><span class="cs" id="mt_stats"></span></div><div class="cb flush"><div class="mbox" id="m_stats"></div></div></div>
-  <div class="card s12"><div class="ch"><span class="ct">Trajectories coloured by speed</span><span class="cs" id="mt_traj">blue dashed = opponent</span></div><div class="cb flush"><div class="mbox" id="m_traj"></div></div></div>
+  <div class="card s12"><div class="ch"><span class="ct">Trajectories coloured by speed</span><span class="cs" id="mt_traj">dashed red = opponents</span></div><div class="cb flush"><div class="mbox" id="m_traj"></div></div></div>
  </div>
 </section>
 <script>
@@ -547,10 +547,18 @@ def main():
     ap.add_argument("--total-episodes", type=int, default=0)
     ap.add_argument("--total-steps", type=int, default=0)
     ap.add_argument("--run-dir", default="runs/stage2", help="folder with episodes.csv, evals.csv, records.json")
+    ap.add_argument("--title", default=None, help="page title, e.g. 'Stage 3 run A on 5 maps (3 opponents)'")
+    ap.add_argument("--n-opp", type=int, default=1, help="number of opponents (the episode table then shows the first one)")
     a = ap.parse_args()
 
     os.makedirs(LIVE_DIR, exist_ok=True)
-    write_text(os.path.join(LIVE_DIR, "index.html"), PAGE)
+    page = PAGE
+    if a.title:
+        page = page.replace("MAD76 &middot; Stage 2 attempt 6 on 5 maps (1 opponent, wider sensing)", "MAD76 &middot; " + a.title)
+        page = page.replace("MAD76 - Stage 2 multi-map attempt 6 (wider sensing: 0.15 m behind to 0.50 m ahead, lateral speed)", "MAD76 - " + a.title)
+    if a.n_opp > 1:
+        page = page.replace("<th>Opponent</th>", "<th>First opponent</th>")
+    write_text(os.path.join(LIVE_DIR, "index.html"), page)
     serve(a.port)
     print(f"Open http://localhost:{a.port}/live_g2v6/index.html   (Ctrl+C to stop)")
 
