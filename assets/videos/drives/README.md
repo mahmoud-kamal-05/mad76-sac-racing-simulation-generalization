@@ -1,6 +1,6 @@
 # Key drive videos
 
-Top view of single drives of the held-out test (H1-H6) and of the validation maps (V1, V2), rendered from the recorded drives. Track names as in the thesis (see the main README). Ego car blue, opponent red. All other drives are in the GitHub Release [`drive-videos`](https://github.com/mahmoud-kamal-05/mad76-sac-racing-simulation-generalization/releases/tag/drive-videos).
+Top view of single drives of the held-out test (H1-H6) and of the validation maps (V1, V2), rendered from the recorded drives. Track names as in the thesis (see the main README). Road surface light grey with its edges; ego car blue (red while a safety filter acts, magenta while its rear axle is outside the road), opponent orange. All other drives are in the GitHub Release [`drive-videos`](https://github.com/mahmoud-kamal-05/mad76-sac-racing-simulation-generalization/releases/tag/drive-videos).
 
 | Video | What it shows |
 |---|---|
