@@ -3,6 +3,7 @@
 # and AFTER training (validation-selected and last actors). Runs niced, next to the training.
 #   ./tools/s3_media.sh before          (once, now)
 #   ./tools/s3_media.sh after 0         (after "ALL S3 SEED 0 DONE"; seed as second argument)
+#   RUNS=S ZTAG=_shield ./tools/s3_media.sh after 0     (only the shielded-training run S)
 MODE=$1; S=${2:-0}
 cd ~/mad76_rl && source .venv/bin/activate
 export EXTRA_MAPS=1 EXTRA_X=1
@@ -32,7 +33,7 @@ if [ "$MODE" = before ]; then
                 media/drives/gen2_v6x_actor_bestval/test/3opp_*/{index.csv,*_end.png}
   echo "$(date) S3 MEDIA BEFORE DONE"
 else
-  for RUN in A B; do
+  for RUN in ${RUNS:-A B}; do
     OUT=runs/gen3_${RUN}_s$S
     for CK in bestval last; do pics $OUT/actor_$CK.pt gen3_after_${RUN}_s${S}_$CK; done
     drives $OUT/actor_bestval.pt; drives $OUT/actor_last.pt
@@ -47,7 +48,10 @@ else
     python tools/compare_videos.py --base $BD --sets 3opp_nofilter 3opp_filter_hw0.3_lat0.055 3opp_filter2 3opp_filter3_h$HB 3opp_filter4_h$HB solo \
            --out media/compare/gen3_${RUN}_s${S}_actor_bestval
   done
-  Z=s3_media_after_s$S.zip; rm -f $Z
-  zip -qr $Z runs/gen3_after_*_s${S}_*/history media/drives/gen3_*_s${S}_actor_*/test/*/{index.csv,*_end.png} media/compare/gen3_*_s${S}_actor_bestval/index.csv
+  Z=s3_media_after_s$S${ZTAG}.zip; rm -f $Z; L=""
+  for RUN in ${RUNS:-A B}; do
+    L="$L runs/gen3_after_${RUN}_s${S}_*/history media/drives/gen3_${RUN}_s${S}_actor_*/test/*/index.csv media/drives/gen3_${RUN}_s${S}_actor_*/test/*/*_end.png media/compare/gen3_${RUN}_s${S}_actor_bestval/index.csv"
+  done
+  zip -qr $Z $L
   echo "$(date) S3 MEDIA AFTER SEED $S DONE"
 fi
