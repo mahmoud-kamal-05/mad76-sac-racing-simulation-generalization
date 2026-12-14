@@ -7,7 +7,7 @@ actions - more or less steering, less motor - in order of increasing change, and
 the road for the whole horizon. If none does, it applies the one that stays on the road longest.
 It uses only the vehicle model and the map, both of which the car already has, and never the opponents.
 
-Filter 4, combined filter: the throttle-and-steering filter (shield2) acts first; its action is then checked by the
+Filter 4, throttle, steering and track-boundary safety filter: the throttle-and-steering filter (shield2) acts first; its action is then checked by the
 track-boundary filter. In filter 4 a corrected action is also rejected if, with the opponents moving straight on at
 their current speed, it would bring the ego car into contact with an opponent within the horizon."""
 import numpy as np
@@ -70,7 +70,7 @@ class BoundaryFilter:
 
 
 class CombinedFilter(Shield2):
-    """filter 4: throttle-and-steering filter, then the track-boundary check (which also avoids the opponents)"""
+    """filter 4, throttle, steering and track-boundary safety filter: throttle-and-steering filter, then the track-boundary check (which also avoids the opponents)"""
     def __init__(self, headway=0.3, lat=0.055, t_act=0.8, clear=0.09, horizon=12, edge=0.0):
         super().__init__(headway=headway, lat=lat, t_act=t_act, clear=clear)
         self.bf = BoundaryFilter(horizon=horizon, edge=edge)

@@ -37,11 +37,17 @@ else
     for CK in bestval last; do pics $OUT/actor_$CK.pt gen3_after_${RUN}_s${S}_$CK; done
     drives $OUT/actor_bestval.pt; drives $OUT/actor_last.pt
     HB=$(grep "chosen horizon" results/s3/filtersel_${RUN}_s$S.txt | awk '{print $3}'); HB=${HB:-12}
+    drives $OUT/actor_bestval.pt --headway 0.3 --lat 0.055
+    drives $OUT/actor_bestval.pt --headway 0.3 --lat 0.055 --version 2 --t-act 0.8 --clear 0.09
     drives $OUT/actor_bestval.pt --version 3 --horizon $HB
     drives $OUT/actor_bestval.pt --version 4 --headway 0.3 --lat 0.055 --t-act 0.8 --clear 0.09 --horizon $HB
-    python render_drives.py "media/drives/gen3_${RUN}_s${S}_actor_*/test/3opp_*"
+    python record_drives.py --actor $OUT/actor_bestval.pt --set test --no-opp
+    BD=media/drives/gen3_${RUN}_s${S}_actor_bestval/test
+    python render_drives.py "media/drives/gen3_${RUN}_s${S}_actor_*/test/3opp_*" "$BD/solo"
+    python tools/compare_videos.py --base $BD --sets 3opp_nofilter 3opp_filter_hw0.3_lat0.055 3opp_filter2 3opp_filter3_h$HB 3opp_filter4_h$HB solo \
+           --out media/compare/gen3_${RUN}_s${S}_actor_bestval
   done
   Z=s3_media_after_s$S.zip; rm -f $Z
-  zip -qr $Z runs/gen3_after_*_s${S}_*/history media/drives/gen3_*_s${S}_actor_*/test/3opp_*/{index.csv,*_end.png}
+  zip -qr $Z runs/gen3_after_*_s${S}_*/history media/drives/gen3_*_s${S}_actor_*/test/*/{index.csv,*_end.png} media/compare/gen3_*_s${S}_actor_bestval/index.csv
   echo "$(date) S3 MEDIA AFTER SEED $S DONE"
 fi
