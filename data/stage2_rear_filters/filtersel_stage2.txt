@@ -1,0 +1,4 @@
+8 === filter v3, headway 0.0 s, lateral 0.035 m: laps 54/64 (84.4%) | collisions 9 | left road 1 | timeout 0 | mean lap time 30.2 s | filter braked in 183 steps
+12 === filter v3, headway 0.0 s, lateral 0.035 m: laps 53/64 (82.8%) | collisions 10 | left road 0 | timeout 1 | mean lap time 30.0 s | filter braked in 2369 steps
+16 === filter v3, headway 0.0 s, lateral 0.035 m: laps 51/64 (79.7%) | collisions 13 | left road 0 | timeout 0 | mean lap time 30.4 s | filter braked in 5469 steps
+chosen horizon 8

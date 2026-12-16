@@ -1,0 +1,54 @@
+{
+ "A_before": {
+  "n": 27,
+  "types": {
+   "normal": 21,
+   "crawl": 2,
+   "stand": 4
+  },
+  "behind": 3,
+  "lanechange": 13,
+  "med_thr": 0.76,
+  "braked": 6,
+  "mean_v": 0.457
+ },
+ "A_after": {
+  "n": 30,
+  "types": {
+   "normal": 21,
+   "crawl": 5,
+   "stand": 4
+  },
+  "behind": 8,
+  "lanechange": 11,
+  "med_thr": 0.49,
+  "braked": 0,
+  "mean_v": 0.462
+ },
+ "B_before": {
+  "n": 23,
+  "types": {
+   "normal": 14,
+   "crawl": 2,
+   "stand": 7
+  },
+  "behind": 3,
+  "lanechange": 7,
+  "med_thr": 0.53,
+  "braked": 6,
+  "mean_v": 0.462
+ },
+ "B_after": {
+  "n": 28,
+  "types": {
+   "normal": 19,
+   "crawl": 3,
+   "stand": 6
+  },
+  "behind": 2,
+  "lanechange": 9,
+  "med_thr": -0.265,
+  "braked": 19,
+  "mean_v": 0.416
+ }
+}

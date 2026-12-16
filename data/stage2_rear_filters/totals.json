@@ -1,0 +1,26 @@
+{
+ "nofilter": {
+  "laps": 812,
+  "collisions": 238,
+  "left_track": 54,
+  "drives_rear_axle_outside": 223
+ },
+ "filter3": {
+  "laps": 852,
+  "collisions": 252,
+  "left_track": 0,
+  "drives_rear_axle_outside": 31
+ },
+ "filter4": {
+  "laps": 978,
+  "collisions": 124,
+  "left_track": 2,
+  "drives_rear_axle_outside": 62
+ },
+ "opponent_free": {
+  "laps": 1062,
+  "collisions": 0,
+  "left_track": 42,
+  "drives_rear_axle_outside": 223
+ }
+}

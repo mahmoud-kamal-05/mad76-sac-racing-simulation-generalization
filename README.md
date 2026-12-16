@@ -37,6 +37,17 @@ With the last checkpoints of three seeds, experiment B completed all drives on e
 
 **10. Speeds in the held-out test.** All 23 Stage 2 actors were driven again through the 48 test drives while recording the ego speed (`tools/test_speeds.py`, data in `data/test_speeds/`); laps and collisions matched the reported tests exactly. The ego car averaged **0.397–0.473 m/s**, 1.4–1.7 times a normal-speed opponent (0.281 m/s) and 5–6 times a slow-moving one (0.078 m/s), so it overtakes in almost every drive. It hardly slowed down behind a slow car (at most 0.018 m/s difference), and its speed says little about how many laps it completes (correlation 0.19).
 
+**11. Track-boundary safety filters on all 23 Stage 2 actors.** Filter 3 predicts the car 0.2 s ahead (horizon 8 steps, chosen on V1/V2 for the best actor) and corrects actions that would take the rear or front axle off the road; filter 4 joins it with the throttle-and-steering filter. Over the 1,104 test drives of all 23 actors, filter 3 removed **every track departure (54 → 0)** and cut the drives with a rear-axle violation from 223 to 31; filter 4 raised the completed laps from 812 to **978 (73.6 % → 88.6 %)**, improving 21 of the 23 actors to **38–46 of 48**. The best actor (attempt 5, seed 0) stayed at 44/48 with both new filters. Data: `data/stage2_rear_filters/`.
+
+**12. Stage 3 on several tracks, three opponents (seed 0).** Run A starts from attempt 5 seed 0, run B from attempt 6 continued seed 0 (extended perception range); 4,000 episodes each (18.6 h and 19.9 h). On the 48 held-out test drives with three opponents:
+
+| | Laps before Stage 3 | Laps after (validation-selected) | Collisions before → after | Track departures before → after | Opponent-free |
+|---|---|---|---|---|---|
+| Run A | 22/48 | **31/48** (+18.8 pp) | 26 → 16 | 0 → 1 | 48/48 |
+| Run B | 21/48 | **32/48** (+22.9 pp) | 20 → 16 | 7 → 0 | 48/48 |
+
+The generalization survived the training (opponent-free 48/48), but the gain was not confirmed on the 64 validation-map diagnostic drives, and the throttle-based filters 1, 2 and 4 *lowered* the laps with three opponents (20–27/48), partly because drives ran out of time behind stationary cars. Seed 1 and a shielded-training run (run S: filter 2 active while learning, corrected actions penalized) are running. Data: `data/stage3_s0/`.
+
 ### Track names used in the thesis
 
 The thesis names every track by its role; the code and the run folders keep the original file names.
@@ -77,6 +88,11 @@ Live training dashboard:
 | ![Series attempt 5](assets/figures/fig_series_att5.png) Monitoring drives, attempt 5 | ![Series attempt 6](assets/figures/fig_series_att6.png) Monitoring drives, attempt 6 |
 | ![Test speeds](assets/figures/fig_test_speeds.png) Ego speed and completed laps in the 48 test drives | |
 | ![Attempt 6 over 4,000 episodes](assets/figures/fig_att6x_training.png) Attempt 6 over 4,000 episodes: validation return and training outcomes | ![Series attempt 6 continued](assets/figures/fig_series_att6x.png) Monitoring drives, attempt 6 continued (episodes 1,792 to 3,968) |
+
+| ![Stage 2 new filters](assets/figures/fig_s2_newfilters.png) All 23 Stage 2 actors without a filter and with filters 3 and 4 | ![Six versions](assets/figures/fig_s2_compare_grid.png) Every test drive of the best Stage 2 actor in six versions |
+| ![Stage 3 heatmap](assets/figures/fig_s3_heat.png) Stage 3 (three opponents): laps per test track before/after training and with filters | ![Stage 3 summary](assets/figures/fig_s3_summary.png) Stage 3 totals: laps, collisions, departures |
+| ![Stage 3 training](assets/figures/fig_s3_training.png) Stage 3 training curves, runs A and B | ![Stage 3 series](assets/figures/fig_s3_series.png) Stage 3 monitoring drives |
+| ![Stage 3 collisions](assets/figures/fig_s3_colltype.png) Stage 3 collisions on the validation maps, before and after | ![All stages](assets/figures/fig_allstages.png) All stages compared on held-out tracks |
 
 All figures of the thesis that were produced by this project are in [`assets/figures/`](assets/figures/) (training curves, collisions and violations per run, map catalogue, picture series).
 
