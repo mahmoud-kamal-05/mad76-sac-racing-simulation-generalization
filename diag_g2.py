@@ -24,6 +24,7 @@ ap.add_argument("--clear", type=float, default=0.07, help="version 2: lateral di
 ap.add_argument("--n-opp", type=int, default=1, help="number of opponents (Stage 3: 3)")
 ap.add_argument("--horizon", type=int, default=12, help="versions 3 and 4: prediction horizon [steps]")
 ap.add_argument("--edge", type=float, default=0.0, help="versions 3 and 4: extra margin to the road edge [m]")
+ap.add_argument("--v-pass", type=float, default=0.15, help="version 5: speed limit while driving around a stationary car [m/s]")
 a = ap.parse_args()
 T = load_tracks(); ag, WIDE = load_agent(a.actor)
 print(f"actor {a.actor} | maps {a.maps} | {a.drives} drives per map | sensing range {R_SENSE} m")
@@ -31,7 +32,8 @@ rows = []
 for hw in a.headway:
     mkf = {1: lambda: Shield(headway=hw, lat=a.lat), 2: lambda: Shield2(headway=hw, lat=a.lat, t_act=a.t_act, clear=a.clear),
            3: lambda: BoundaryFilter(horizon=a.horizon, edge=a.edge),
-           4: lambda: CombinedFilter(headway=hw, lat=a.lat, t_act=a.t_act, clear=a.clear, horizon=a.horizon, edge=a.edge)}
+           4: lambda: CombinedFilter(headway=hw, lat=a.lat, t_act=a.t_act, clear=a.clear, horizon=a.horizon, edge=a.edge),
+           5: lambda: __import__("shield5").Shield5(headway=hw, lat=a.lat, t_act=a.t_act, clear=a.clear, v_pass=a.v_pass)}
     sh = mkf[a.version]() if (hw > 0 or a.version == 3) else None
     S = collections.Counter(); per = collections.defaultdict(collections.Counter); lt = []
     for n in a.maps:

@@ -36,6 +36,8 @@ p.add_argument("--close-T", type=float, default=0.6, help="time to contact below
 p.add_argument("--n-opp", type=int, default=1, help="number of opponents in training, evaluation and validation (Stage 3 on several tracks: 3)")
 p.add_argument("--shield-train", type=int, default=0, help="shielded training: safety filter active while learning (0 off, 1 throttle, 2 throttle-and-steering)")
 p.add_argument("--shield-pen", type=float, default=0.5, help="shielded training: penalty for a corrected step, times the size of the correction (at most 1)")
+p.add_argument("--shield-fade", type=float, default=0.0, help="shielded training: the filter is used in an episode with probability 1 - episode/(fade * max episodes), so it is off after this share of the training (0 = always on)")
+p.add_argument("--shield-both", action="store_true", help="shielded training: also store the corrected (executed) action with the unpenalized reward")
 p.add_argument("--wide", action="store_true", help="attempt 6: 10 extra inputs (0.15 m behind to 0.50 m ahead, lateral speed); new input weights start at zero")
 args = p.parse_args()
 OUT = args.out; os.makedirs(OUT, exist_ok=True)
@@ -51,7 +53,7 @@ if args.shield_train:   # filter settings chosen in Stage 2 (headway 0.3 s, late
     from shield import Shield
     from shield2 import Shield2
     SHT = Shield(headway=0.3, lat=0.055) if args.shield_train == 1 else Shield2(headway=0.3, lat=0.055, t_act=0.8, clear=0.09)
-    print(f"shielded training: filter {args.shield_train} active while learning, penalty {args.shield_pen} per corrected step (times the size of the correction); evaluation and validation without the filter", flush=True)
+    print(f"shielded training: filter {args.shield_train} active while learning, penalty {args.shield_pen} per corrected step (times the size of the correction); evaluation and validation without the filter" + (f"; used in an episode with probability 1 - episode/{args.shield_fade * args.max_episodes:.0f}" if args.shield_fade > 0 else "") + ("; the executed action is stored as well" if args.shield_both else ""), flush=True)
 agent = SAC2(obs_dim=OD, gamma=0.992, tau=0.1, lr_critic=1e-3, lr_actor=args.actor_lr, seed=args.seed)
 buf = NStepReplay(100_000, OD, 2, args.n_step, 0.992, seed=args.seed)
 BATCH = 64
@@ -135,18 +137,21 @@ def record_eval(ep, ev, c, v):
         REC["best_clean"] = dict(ep=ep, ret=round(ev, 2), coll=c, viol=v, failures=f, file=name, t=t); ch = True
     if ch: save_rec()
 
-t0 = time.time(); st = {"alpha": float("nan")}; shlog = []
+t0 = time.time(); st = {"alpha": float("nan")}; shlog = []; shrng = np.random.default_rng(args.seed + 777)
 for ep in range(start_ep, args.max_episodes + 1):
     o, info0 = env.reset(seed=args.seed * 1_000_000 + ep); R, n, col, vio, spd, nsh = 0.0, 0, False, False, 0.0, 0
+    sh_on = SHT is not None and (args.shield_fade <= 0 or shrng.random() < 1.0 - ep / (args.shield_fade * args.max_episodes))
     op = env.opps[0]; om, ov = str(op.mode), float(op.v_ref)
     otypes = ";".join("stand" if q.mode == "stand" else ("crawl" if q.v_ref < 0.13 else "normal") for q in env.opps)
     while True:
         a = agent.act(o); ae, d = a, 0.0
-        if SHT is not None:
+        if SHT is not None and sh_on:
             ae = SHT.filter(env, a); d = float(np.abs(np.asarray(ae) - np.asarray(a)).sum())
-        o2, r, te, tr, info = env.step(ae)
-        if d > 1e-6: r -= args.shield_pen * min(1.0, d); nsh += 1     # the actor's own action is stored, with the penalty
-        buf.add(o, a, r, o2, te, tr); o = o2; R += r; n += 1; steps += 1; col |= info["collision"]; vio |= info["rear_outside"]; spd += info["speed"]
+        o2, r, te, tr, info = env.step(ae); alt = None
+        if d > 1e-6:                                                   # the actor's own action is stored, with the penalty
+            if args.shield_both: alt = (np.asarray(ae, np.float32), r)  # and the executed one with the plain reward
+            r -= args.shield_pen * min(1.0, d); nsh += 1
+        buf.add(o, a, r, o2, te, tr, alt=alt); o = o2; R += r; n += 1; steps += 1; col |= info["collision"]; vio |= info["rear_outside"]; spd += info["speed"]
         st = agent.update(buf.sample(BATCH))
         if te or tr: break
     log.append([ep, float(R), n, int(col), int(vio)])
@@ -154,7 +159,7 @@ for ep in range(start_ep, args.max_episodes + 1):
     epw.writerow([ep, round(R, 2), n, ended, int(vio), round(spd / max(n, 1), 3), round(float(info["s5"]), 3), om, round(ov, 3), round(elapsed0 + time.time() - t0), info0["track"]] + ([otypes] if args.n_opp > 1 else [])); epf.flush()
     if SHT is not None:
         shlog.append(nsh / max(n, 1))
-        with open(os.path.join(OUT, "shield.csv"), "a") as fs: fs.write(f"{ep},{nsh},{n}\n")
+        with open(os.path.join(OUT, "shield.csv"), "a") as fs: fs.write(f"{ep},{nsh},{n},{int(sh_on)}\n")
         if ep % 25 == 0: print(f"      shield: corrected {np.mean(shlog[-50:]):.1%} of the steps (last 50 episodes)", flush=True)
     b = REC.get("best_episode")
     if b is None or R > b["ret"]: REC["best_episode"] = dict(ep=ep, ret=round(R, 2), t=time.time()); save_rec()

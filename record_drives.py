@@ -22,6 +22,7 @@ ap.add_argument("--n-opp", type=int, default=1, help="number of opponents (Stage
 ap.add_argument("--version", type=int, default=1, help="filter: 1 throttle, 2 throttle + steering, 3 track boundary, 4 combined")
 ap.add_argument("--t-act", type=float, default=0.8); ap.add_argument("--clear", type=float, default=0.09)
 ap.add_argument("--horizon", type=int, default=12)
+ap.add_argument("--v-pass", type=float, default=0.15, help="version 5: speed limit while driving around a stationary car [m/s]")
 ap.add_argument("--out", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "media", "drives"))
 a = ap.parse_args()
 maps, n_drives, seed0 = SETS[a.set]
@@ -39,8 +40,9 @@ for hw in a.headway:
         from shield2 import Shield2
         from shield3 import BoundaryFilter, CombinedFilter
         sh = {2: lambda: Shield2(headway=hw, lat=a.lat, t_act=a.t_act, clear=a.clear), 3: lambda: BoundaryFilter(horizon=a.horizon),
-              4: lambda: CombinedFilter(headway=hw, lat=a.lat, t_act=a.t_act, clear=a.clear, horizon=a.horizon)}[a.version]()
-        ftag = ("solo_" if a.no_opp else "") + f"filter{a.version}" + (f"_h{a.horizon}" if a.version >= 3 else "")
+              4: lambda: CombinedFilter(headway=hw, lat=a.lat, t_act=a.t_act, clear=a.clear, horizon=a.horizon),
+              5: lambda: __import__("shield5").Shield5(headway=hw, lat=a.lat, t_act=a.t_act, clear=a.clear, v_pass=a.v_pass)}[a.version]()
+        ftag = ("solo_" if a.no_opp else "") + f"filter{a.version}" + (f"_h{a.horizon}" if a.version in (3, 4) else "") + (f"_v{a.v_pass:.2f}" if a.version == 5 else "")
     if a.n_opp > 1 and not a.no_opp: ftag = f"{a.n_opp}opp_" + ftag
     d = os.path.join(a.out, actor_tag, a.set, ftag); os.makedirs(d, exist_ok=True)
     index, tot = [], {}
