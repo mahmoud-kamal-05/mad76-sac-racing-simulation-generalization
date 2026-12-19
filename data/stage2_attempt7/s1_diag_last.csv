@@ -1,0 +1,4 @@
+headway,map,start,mode,opp_v_ref,gap_ds,lat,ego_v,opp_v,opp_lane_change,t_seen_to_hit,min_throttle_1s,lap_frac
+0.0,newmap,20,normal,0.229,-0.027,0.027,0.383,0.321,1,18.57,-0.48,0.3
+0.0,newmap,28,normal,0.201,-0.036,0.031,0.424,0.131,1,8.8,-0.17,0.19
+0.0,x5,27,normal,0.229,0.035,-0.029,0.472,0.328,0,15.0,-0.53,0.67

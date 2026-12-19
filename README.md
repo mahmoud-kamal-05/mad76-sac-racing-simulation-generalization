@@ -48,6 +48,10 @@ With the last checkpoints of three seeds, experiment B completed all drives on e
 
 The generalization survived the training (opponent-free 48/48), but the gain was not confirmed on the 64 validation-map diagnostic drives, and the throttle-based filters 1, 2 and 4 *lowered* the laps with three opponents (20–27/48), partly because drives ran out of time behind stationary cars. Seed 1 and a shielded-training run (run S: filter 2 active while learning, corrected actions penalized) are running. Data: `data/stage3_s0/`.
 
+**13. Stage 3, second seed.** Seed 1 of runs A and B: **26/48** and **23/48** (seed 0: 31 and 32; before training: 22 and 21); opponent-free 48/48. Mean over the seeds: 28.5 and 27.5/48. With three opponents the throttle-based filters have no consistent effect (seed 0 lower, seed 1 higher, up to 33/48); their recorded drives show the car held at a standstill behind stationary or slower cars (34 drives ran out of time). Data: `data/stage3_s1/`, `data/stage3_s0_media_index/`.
+
+**14. Shielded training (filter 2 active while learning, corrected steps penalized).** Did not help. Stage 2 attempt 7 (attempt 5 recipe + shield): 31 and 36/48 without a filter (attempt 5: 44, 39), 43 and 45/48 with filter 2, 46/48 with filter 4 (seed 1) — the actor learned to rely on the filter. Stage 3 run S: 18/48 (run A: 31), only 6 collisions but 19 drives out of time — it learned to hang back. A milder version (run F: small penalty, fading shield, corrected actions stored) is being compared with a control run. Data: `data/stage2_attempt7/`, `data/stage3_runS/`, `data/stage3_runF/`.
+
 ### Track names used in the thesis
 
 The thesis names every track by its role; the code and the run folders keep the original file names.
@@ -93,6 +97,9 @@ Live training dashboard:
 | ![Stage 3 heatmap](assets/figures/fig_s3_heat.png) Stage 3 (three opponents): laps per test track before/after training and with filters | ![Stage 3 summary](assets/figures/fig_s3_summary.png) Stage 3 totals: laps, collisions, departures |
 | ![Stage 3 training](assets/figures/fig_s3_training.png) Stage 3 training curves, runs A and B | ![Stage 3 series](assets/figures/fig_s3_series.png) Stage 3 monitoring drives |
 | ![Stage 3 collisions](assets/figures/fig_s3_colltype.png) Stage 3 collisions on the validation maps, before and after | ![All stages](assets/figures/fig_allstages.png) All stages compared on held-out tracks |
+
+| ![Stage 3 both seeds](assets/figures/fig_s3_seeds.png) Stage 3, both seeds, all versions | ![Stage 3 grid](assets/figures/fig_s3_grid.png) Every Stage 3 test drive in six versions (seed 0) |
+| ![Before/after](assets/figures/fig_s3_beforeafter.png) Same drive before and after Stage 3 training | ![Shielded training](assets/figures/fig_shieldtrain.png) Shielded training in Stages 2 and 3 |
 
 All figures of the thesis that were produced by this project are in [`assets/figures/`](assets/figures/) (training curves, collisions and violations per run, map catalogue, picture series).
 

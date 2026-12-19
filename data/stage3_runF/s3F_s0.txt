@@ -1,0 +1,95 @@
+===== Stage 3 run F seed 0: {"best": 67.51336232336358, "ep": 640}
+----- TEST validation-selected, no filter
+safety filter: off
+actor runs/gen3_F_s0/actor_bestval.pt | s5 OFF | kappa_ref 23.9 | 8 starts per map | opponents 3
+
+map       L [m]  laps done  collisions  left track  rear out  lap frac  lap time
+map3      15.55       3/8         0/8         5/8       7/8       58 %    40.5 s
+map5      20.69       2/8         3/8         3/8       5/8       41 %    50.6 s
+map7       5.30       2/8         4/8         2/8       5/8       58 %    15.5 s
+x6        14.37       4/8         1/8         3/8       5/8       65 %    37.6 s
+z1         3.00       3/8         4/8         1/8       1/8       80 %     7.9 s
+z8         4.00       6/8         2/8         0/8       0/8       86 %    10.7 s
+
+mean lap fraction over these 6 maps: 65 %
+saved results/s3/F_s0_bestval.csv
+----- TEST last, no filter
+safety filter: off
+actor runs/gen3_F_s0/actor_last.pt | s5 OFF | kappa_ref 23.9 | 8 starts per map | opponents 3
+
+map       L [m]  laps done  collisions  left track  rear out  lap frac  lap time
+map3      15.55       3/8         5/8         0/8       1/8       63 %    43.3 s
+map5      20.69       4/8         3/8         1/8       2/8       57 %    56.1 s
+map7       5.30       1/8         1/8         6/8       7/8       50 %    17.6 s
+x6        14.37       6/8         2/8         0/8       3/8       81 %    39.8 s
+z1         3.00       7/8         1/8         0/8       0/8       94 %     8.6 s
+z8         4.00       6/8         2/8         0/8       1/8       87 %    10.9 s
+
+mean lap fraction over these 6 maps: 72 %
+saved results/s3/F_s0_last.csv
+----- TEST validation-selected, opponent-free
+safety filter: off
+actor runs/gen3_F_s0/actor_bestval.pt | s5 OFF | kappa_ref 23.9 | 8 starts per map | opponents 0
+
+map       L [m]  laps done  collisions  left track  rear out  lap frac  lap time
+map3      15.55       8/8         0/8         0/8       1/8      100 %    38.1 s
+map5      20.69       8/8         0/8         0/8       1/8      100 %    50.1 s
+map7       5.30       8/8         0/8         0/8       2/8      100 %    15.2 s
+x6        14.37       8/8         0/8         0/8       3/8      100 %    37.2 s
+z1         3.00       8/8         0/8         0/8       0/8      100 %     8.1 s
+z8         4.00       8/8         0/8         0/8       1/8      100 %    10.8 s
+
+mean lap fraction over these 6 maps: 100 %
+----- TEST validation-selected, filter 1
+safety filter: on (version 1), headway 0.3 s, lateral 0.055 m
+actor runs/gen3_F_s0/actor_bestval.pt | s5 OFF | kappa_ref 23.9 | 8 starts per map | opponents 3
+
+map       L [m]  laps done  collisions  left track  rear out  lap frac  lap time
+map3      15.55       2/8         1/8         4/8       6/8       44 %    41.8 s
+map5      20.69       4/8         0/8         3/8       6/8       58 %    51.4 s
+map7       5.30       1/8         3/8         4/8       4/8       56 %    15.9 s
+x6        14.37       2/8         2/8         3/8       6/8       53 %    39.7 s
+z1         3.00       4/8         2/8         1/8       3/8       76 %     8.5 s
+z8         4.00       3/8         2/8         3/8       3/8       75 %    11.0 s
+
+mean lap fraction over these 6 maps: 60 %
+----- TEST validation-selected, filter 2
+safety filter: on (version 2), headway 0.3 s, lateral 0.055 m, t_act 0.8 s, clear 0.09 m
+actor runs/gen3_F_s0/actor_bestval.pt | s5 OFF | kappa_ref 23.9 | 8 starts per map | opponents 3
+
+map       L [m]  laps done  collisions  left track  rear out  lap frac  lap time
+map3      15.55       3/8         0/8         4/8       5/8       51 %    40.5 s
+map5      20.69       4/8         1/8         3/8       7/8       62 %    53.3 s
+map7       5.30       2/8         3/8         3/8       5/8       71 %    17.2 s
+x6        14.37       3/8         2/8         2/8       4/8       65 %    38.2 s
+z1         3.00       4/8         1/8         2/8       2/8       89 %     8.3 s
+z8         4.00       6/8         0/8         2/8       3/8       90 %    11.2 s
+
+mean lap fraction over these 6 maps: 71 %
+----- TEST validation-selected, filter 3
+safety filter: on (version 3), headway 0.0 s, lateral 0.035 m, horizon 8 steps, edge 0.0 m
+actor runs/gen3_F_s0/actor_bestval.pt | s5 OFF | kappa_ref 23.9 | 8 starts per map | opponents 3
+
+map       L [m]  laps done  collisions  left track  rear out  lap frac  lap time
+map3      15.55       7/8         1/8         0/8       1/8       91 %    39.4 s
+map5      20.69       6/8         2/8         0/8       0/8       77 %    50.5 s
+map7       5.30       3/8         5/8         0/8       2/8       74 %    15.3 s
+x6        14.37       5/8         2/8         1/8       2/8       81 %    37.7 s
+z1         3.00       4/8         4/8         0/8       0/8       80 %     8.1 s
+z8         4.00       6/8         2/8         0/8       0/8       86 %    10.7 s
+
+mean lap fraction over these 6 maps: 82 %
+----- TEST validation-selected, filter 4
+safety filter: on (version 4), headway 0.3 s, lateral 0.055 m, t_act 0.8 s, clear 0.09 m, horizon 8 steps, edge 0.0 m
+actor runs/gen3_F_s0/actor_bestval.pt | s5 OFF | kappa_ref 23.9 | 8 starts per map | opponents 3
+
+map       L [m]  laps done  collisions  left track  rear out  lap frac  lap time
+map3      15.55       6/8         0/8         1/8       1/8       83 %    41.3 s
+map5      20.69       7/8         1/8         0/8       1/8       90 %    53.2 s
+map7       5.30       6/8         2/8         0/8       0/8       87 %    16.4 s
+x6        14.37       5/8         1/8         1/8       1/8       69 %    39.6 s
+z1         3.00       6/8         1/8         0/8       0/8       90 %     8.4 s
+z8         4.00       8/8         0/8         0/8       1/8      100 %    11.9 s
+
+mean lap fraction over these 6 maps: 87 %
+----- DIAG validation-selected

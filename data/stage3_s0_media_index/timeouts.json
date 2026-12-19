@@ -1,0 +1,26 @@
+{
+ "A_3opp_filter_hw0.3_lat0.055": {
+  "n": 8,
+  "first_stationary": 3
+ },
+ "A_3opp_filter2": {
+  "n": 5,
+  "first_stationary": 2
+ },
+ "A_3opp_filter4_h8": {
+  "n": 5,
+  "first_stationary": 2
+ },
+ "B_3opp_filter_hw0.3_lat0.055": {
+  "n": 8,
+  "first_stationary": 4
+ },
+ "B_3opp_filter2": {
+  "n": 4,
+  "first_stationary": 2
+ },
+ "B_3opp_filter4_h8": {
+  "n": 4,
+  "first_stationary": 2
+ }
+}

@@ -1,0 +1,142 @@
+===== attempt 7 (shielded training) seed 1: {"best": 72.81111431437598, "ep": 256}
+----- TEST validation-selected, no filter
+safety filter: off
+actor runs/gen2_v7_s1/actor_bestval.pt | s5 OFF | kappa_ref 23.9 | 8 starts per map | opponents 1
+
+map       L [m]  laps done  collisions  left track  rear out  lap frac  lap time
+map3      15.55       7/8         1/8         0/8       4/8       89 %    35.2 s
+map5      20.69       7/8         1/8         0/8       1/8       91 %    45.8 s
+map7       5.30       4/8         3/8         1/8       3/8       72 %    14.2 s
+x6        14.37       5/8         1/8         2/8       3/8       67 %    32.5 s
+z1         3.00       5/8         2/8         1/8       1/8       84 %     7.0 s
+z8         4.00       8/8         0/8         0/8       1/8      100 %     9.0 s
+
+mean lap fraction over these 6 maps: 84 %
+saved results/v7/s1_bestval.csv
+----- TEST last, no filter
+safety filter: off
+actor runs/gen2_v7_s1/actor_last.pt | s5 OFF | kappa_ref 23.9 | 8 starts per map | opponents 1
+
+map       L [m]  laps done  collisions  left track  rear out  lap frac  lap time
+map3      15.55       8/8         0/8         0/8       1/8      100 %    44.9 s
+map5      20.69       8/8         0/8         0/8       2/8      100 %    59.4 s
+map7       5.30       7/8         0/8         1/8       1/8       91 %    16.7 s
+x6        14.37       8/8         0/8         0/8       4/8      100 %    40.6 s
+z1         3.00       6/8         2/8         0/8       0/8       82 %     9.2 s
+z8         4.00       8/8         0/8         0/8       1/8      100 %    11.2 s
+
+mean lap fraction over these 6 maps: 96 %
+saved results/v7/s1_last.csv
+----- TEST validation-selected, opponent-free
+safety filter: off
+actor runs/gen2_v7_s1/actor_bestval.pt | s5 OFF | kappa_ref 23.9 | 8 starts per map | opponents 0
+
+map       L [m]  laps done  collisions  left track  rear out  lap frac  lap time
+map3      15.55       8/8         0/8         0/8       4/8      100 %    34.8 s
+map5      20.69       8/8         0/8         0/8       3/8      100 %    45.1 s
+map7       5.30       8/8         0/8         0/8       1/8      100 %    13.6 s
+x6        14.37       8/8         0/8         0/8       2/8      100 %    31.7 s
+z1         3.00       8/8         0/8         0/8       1/8      100 %     6.4 s
+z8         4.00       8/8         0/8         0/8       0/8      100 %     8.4 s
+
+mean lap fraction over these 6 maps: 100 %
+----- TEST last, opponent-free
+safety filter: off
+actor runs/gen2_v7_s1/actor_last.pt | s5 OFF | kappa_ref 23.9 | 8 starts per map | opponents 0
+
+map       L [m]  laps done  collisions  left track  rear out  lap frac  lap time
+map3      15.55       8/8         0/8         0/8       1/8      100 %    34.1 s
+map5      20.69       8/8         0/8         0/8       4/8      100 %    44.9 s
+map7       5.30       8/8         0/8         0/8       0/8      100 %    13.3 s
+x6        14.37       8/8         0/8         0/8       7/8      100 %    31.2 s
+z1         3.00       8/8         0/8         0/8       0/8      100 %     6.6 s
+z8         4.00       8/8         0/8         0/8       0/8      100 %     8.3 s
+
+mean lap fraction over these 6 maps: 100 %
+----- TEST validation-selected, filter 1
+safety filter: on (version 1), headway 0.3 s, lateral 0.055 m
+actor runs/gen2_v7_s1/actor_bestval.pt | s5 OFF | kappa_ref 23.9 | 8 starts per map | opponents 1
+
+map       L [m]  laps done  collisions  left track  rear out  lap frac  lap time
+map3      15.55       6/8         1/8         1/8       6/8       79 %    36.3 s
+map5      20.69       8/8         0/8         0/8       4/8      100 %    47.2 s
+map7       5.30       5/8         2/8         1/8       2/8       74 %    15.3 s
+x6        14.37       7/8         0/8         1/8       3/8       96 %    32.9 s
+z1         3.00       6/8         2/8         0/8       1/8       92 %     7.6 s
+z8         4.00       8/8         0/8         0/8       1/8      100 %    10.0 s
+
+mean lap fraction over these 6 maps: 90 %
+----- TEST validation-selected, filter 2
+safety filter: on (version 2), headway 0.3 s, lateral 0.055 m, t_act 0.8 s, clear 0.09 m
+actor runs/gen2_v7_s1/actor_bestval.pt | s5 OFF | kappa_ref 23.9 | 8 starts per map | opponents 1
+
+map       L [m]  laps done  collisions  left track  rear out  lap frac  lap time
+map3      15.55       7/8         1/8         0/8       2/8       89 %    37.1 s
+map5      20.69       8/8         0/8         0/8       3/8      100 %    47.3 s
+map7       5.30       7/8         1/8         0/8       1/8       94 %    15.1 s
+x6        14.37       7/8         0/8         1/8       3/8       90 %    34.5 s
+z1         3.00       8/8         0/8         0/8       1/8      100 %     7.6 s
+z8         4.00       8/8         0/8         0/8       1/8      100 %    10.1 s
+
+mean lap fraction over these 6 maps: 95 %
+----- TEST validation-selected, filter 3
+safety filter: on (version 3), headway 0.0 s, lateral 0.035 m, horizon 8 steps, edge 0.0 m
+actor runs/gen2_v7_s1/actor_bestval.pt | s5 OFF | kappa_ref 23.9 | 8 starts per map | opponents 1
+
+map       L [m]  laps done  collisions  left track  rear out  lap frac  lap time
+map3      15.55       7/8         1/8         0/8       1/8       89 %    35.3 s
+map5      20.69       7/8         1/8         0/8       0/8       91 %    45.9 s
+map7       5.30       5/8         3/8         0/8       1/8       81 %    14.2 s
+x6        14.37       6/8         1/8         1/8       1/8       78 %    32.4 s
+z1         3.00       5/8         2/8         1/8       1/8       85 %     7.0 s
+z8         4.00       8/8         0/8         0/8       0/8      100 %     9.0 s
+
+mean lap fraction over these 6 maps: 87 %
+----- TEST validation-selected, filter 4
+safety filter: on (version 4), headway 0.3 s, lateral 0.055 m, t_act 0.8 s, clear 0.09 m, horizon 8 steps, edge 0.0 m
+actor runs/gen2_v7_s1/actor_bestval.pt | s5 OFF | kappa_ref 23.9 | 8 starts per map | opponents 1
+
+map       L [m]  laps done  collisions  left track  rear out  lap frac  lap time
+map3      15.55       7/8         1/8         0/8       0/8       89 %    37.1 s
+map5      20.69       8/8         0/8         0/8       1/8      100 %    47.3 s
+map7       5.30       7/8         1/8         0/8       0/8       93 %    15.0 s
+x6        14.37       8/8         0/8         0/8       0/8      100 %    35.0 s
+z1         3.00       8/8         0/8         0/8       0/8      100 %     7.6 s
+z8         4.00       8/8         0/8         0/8       0/8      100 %    10.1 s
+
+mean lap fraction over these 6 maps: 97 %
+----- DIAG validation-selected
+actor runs/gen2_v7_s1/actor_bestval.pt | maps ['newmap', 'x5'] | 32 drives per map | sensing range 0.3 m
+
+=== no filter: laps 46/64 (71.9%) | collisions 10 | left road 8 | timeout 0 | mean lap time 33.2 s
+   normal drives 42 | laps 30 | collisions  8 | timeout  0 | left road  4
+   crawl  drives 10 | laps  9 | collisions  1 | timeout  0 | left road  0
+   stand  drives 12 | laps  7 | collisions  1 | timeout  0 | left road  4
+
+collision details (gap_ds = distance along the track at contact, lat = lateral offset opp - ego, t_seen_to_hit = seconds from entering the 0.30 m range to contact, min_throttle_1s = lowest throttle action in the last second)
+   headway        map      start       mode  opp_v_ref     gap_ds        lat      ego_v      opp_v opp_lane_change t_seen_to_hit min_throttle_1s   lap_frac
+       0.0     newmap         12     normal      0.248      0.048      0.004       0.34      0.139          1        7.4      -0.74       0.16
+       0.0     newmap         21      stand        0.0      0.013      -0.02      0.491        0.0          0       0.62       0.73       0.02
+       0.0     newmap         22     normal       0.19      0.056      0.004      0.304      0.171          0       2.12      -0.76       0.07
+       0.0         x5          1     normal      0.171      0.007      0.042      0.337      0.331          1        1.8      -0.74        0.1
+       0.0         x5          2      crawl      0.118     -0.055      0.009      0.313      0.172          0        2.5      -0.76       0.25
+       0.0         x5          4     normal      0.289     -0.052     -0.016      0.486      0.359          0        3.1       0.42       0.26
+       0.0         x5         13     normal      0.371      0.046     -0.029      0.492      0.309          0        8.1      -0.66       0.48
+       0.0         x5         14     normal      0.354      0.034     -0.039        0.5      0.244          1      12.98       0.67       0.94
+       0.0         x5         27     normal      0.229      0.008      0.049      0.226      0.176          1        2.4      -0.76       0.28
+       0.0         x5         28     normal      0.201     -0.012      0.045      0.279      0.151          0        6.1      -0.76       0.44
+saved results/v7/s1_diag_bestval.csv
+----- DIAG last
+actor runs/gen2_v7_s1/actor_last.pt | maps ['newmap', 'x5'] | 32 drives per map | sensing range 0.3 m
+
+=== no filter: laps 39/64 (60.9%) | collisions 3 | left road 18 | timeout 4 | mean lap time 47.5 s
+   normal drives 42 | laps 30 | collisions  3 | timeout  0 | left road  9
+   crawl  drives 10 | laps  5 | collisions  0 | timeout  0 | left road  5
+   stand  drives 12 | laps  4 | collisions  0 | timeout  4 | left road  4
+
+collision details (gap_ds = distance along the track at contact, lat = lateral offset opp - ego, t_seen_to_hit = seconds from entering the 0.30 m range to contact, min_throttle_1s = lowest throttle action in the last second)
+   headway        map      start       mode  opp_v_ref     gap_ds        lat      ego_v      opp_v opp_lane_change t_seen_to_hit min_throttle_1s   lap_frac
+       0.0     newmap         20     normal      0.229     -0.027      0.027      0.383      0.321          1      18.57      -0.48        0.3
+       0.0     newmap         28     normal      0.201     -0.036      0.031      0.424      0.131          1        8.8      -0.17       0.19
+       0.0         x5         27     normal      0.229      0.035     -0.029      0.472      0.328          0       15.0      -0.53       0.67
+saved results/v7/s1_diag_last.csv

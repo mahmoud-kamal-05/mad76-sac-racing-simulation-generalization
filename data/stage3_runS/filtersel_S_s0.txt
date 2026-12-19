@@ -1,0 +1,45 @@
+8 === filter v3, headway 0.0 s, lateral 0.035 m: laps 29/64 (45.3%) | collisions 8 | left road 6 | timeout 21 | mean lap time 49.2 s | filter braked in 5001 steps
+12 === filter v3, headway 0.0 s, lateral 0.035 m: laps 32/64 (50.0%) | collisions 8 | left road 0 | timeout 24 | mean lap time 47.0 s | filter braked in 1595 steps
+16 === filter v3, headway 0.0 s, lateral 0.035 m: laps 31/64 (48.4%) | collisions 10 | left road 0 | timeout 23 | mean lap time 45.9 s | filter braked in 2683 steps
+chosen horizon 12
+----- VALIDATION filter 4, horizon 12
+=== filter v4, headway 0.3 s, lateral 0.055 m: laps 35/64 (54.7%) | collisions 3 | left road 2 | timeout 24 | mean lap time 47.6 s | filter braked in 1445 steps, steered in 4756 steps
+----- TEST filter 3, horizon 12
+safety filter: on (version 3), headway 0.0 s, lateral 0.035 m, horizon 12 steps, edge 0.0 m
+actor runs/gen3_S_s0/actor_bestval.pt | s5 OFF | kappa_ref 23.9 | 8 starts per map | opponents 3
+
+map       L [m]  laps done  collisions  left track  rear out  lap frac  lap time
+map3      15.55       1/8         1/8         0/8       2/8       76 %    64.4 s
+map5      20.69       1/8         1/8         1/8       3/8       66 %    77.1 s
+map7       5.30       2/8         1/8         2/8       2/8       77 %    20.6 s
+x6        14.37       1/8         2/8         1/8       4/8       58 %    48.6 s
+z1         3.00       7/8         1/8         0/8       0/8       97 %    12.0 s
+z8         4.00       5/8         1/8         0/8       1/8       89 %    17.3 s
+
+mean lap fraction over these 6 maps: 77 %
+----- TEST filter 4, horizon 12
+safety filter: on (version 4), headway 0.3 s, lateral 0.055 m, t_act 0.8 s, clear 0.09 m, horizon 12 steps, edge 0.0 m
+actor runs/gen3_S_s0/actor_bestval.pt | s5 OFF | kappa_ref 23.9 | 8 starts per map | opponents 3
+
+map       L [m]  laps done  collisions  left track  rear out  lap frac  lap time
+map3      15.55       1/8         1/8         0/8       2/8       65 %    64.4 s
+map5      20.69       3/8         1/8         0/8       2/8       83 %    73.6 s
+map7       5.30       3/8         1/8         0/8       3/8       92 %    21.4 s
+x6        14.37       2/8         0/8         2/8       4/8       66 %    54.8 s
+z1         3.00       6/8         2/8         0/8       0/8       91 %    12.0 s
+z8         4.00       5/8         0/8         0/8       0/8       90 %    17.3 s
+
+mean lap fraction over these 6 maps: 81 %
+----- TEST opponent-free, filter 3
+safety filter: on (version 3), headway 0.0 s, lateral 0.035 m, horizon 12 steps, edge 0.0 m
+actor runs/gen3_S_s0/actor_bestval.pt | s5 OFF | kappa_ref 23.9 | 8 starts per map | opponents 0
+
+map       L [m]  laps done  collisions  left track  rear out  lap frac  lap time
+map3      15.55       8/8         0/8         0/8       0/8      100 %    33.9 s
+map5      20.69       8/8         0/8         0/8       0/8      100 %    43.7 s
+map7       5.30       8/8         0/8         0/8       0/8      100 %    13.9 s
+x6        14.37       8/8         0/8         0/8       0/8      100 %    32.4 s
+z1         3.00       8/8         0/8         0/8       0/8      100 %     6.6 s
+z8         4.00       8/8         0/8         0/8       0/8      100 %     8.6 s
+
+mean lap fraction over these 6 maps: 100 %
