@@ -1,0 +1,4 @@
+10 === filter v5, headway 0.3 s, lateral 0.055 m: laps 60/64 (93.8%) | collisions 4 | left road 0 | timeout 0 | mean lap time 30.8 s | filter braked in 1320 steps, steered in 2750 steps
+15 === filter v5, headway 0.3 s, lateral 0.055 m: laps 60/64 (93.8%) | collisions 4 | left road 0 | timeout 0 | mean lap time 30.8 s | filter braked in 1320 steps, steered in 2750 steps
+20 === filter v5, headway 0.3 s, lateral 0.055 m: laps 60/64 (93.8%) | collisions 4 | left road 0 | timeout 0 | mean lap time 30.7 s | filter braked in 1320 steps, steered in 2750 steps
+chosen v_pass 0.10

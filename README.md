@@ -52,6 +52,20 @@ The generalization survived the training (opponent-free 48/48), but the gain was
 
 **14. Shielded training (filter 2 active while learning, corrected steps penalized).** Did not help. Stage 2 attempt 7 (attempt 5 recipe + shield): 31 and 36/48 without a filter (attempt 5: 44, 39), 43 and 45/48 with filter 2, 46/48 with filter 4 (seed 1) — the actor learned to rely on the filter. Stage 3 run S: 18/48 (run A: 31), only 6 collisions but 19 drives out of time — it learned to hang back. A milder version (run F: small penalty, fading shield, corrected actions stored) is being compared with a control run. Data: `data/stage2_attempt7/`, `data/stage3_runS/`, `data/stage3_runF/`.
 
+**15. Filter 5 — passing a stationary car (no training).** Filters 1 and 2 stop behind a stationary car and never steer around it (their evasive steering needs the ego car to be faster than the opponent). Filter 5 keeps moving slowly and steers around it. Passing speed chosen on V1/V2, one test on H1–H6:
+
+| Actor | No filter | Filter 5 | Collisions |
+|---|---|---|---|
+| Stage 3 run A, seed 0 | 31/48 | **34/48** | 16 → 11 |
+| Stage 3 run B, seed 0 | 32/48 | **34/48** | 16 → 11 |
+| Stage 3 run A, seed 1 | 26/48 | **37/48** | 18 → 6 |
+| Stage 3 run B, seed 1 | 23/48 | **37/48** | 21 → 9 |
+| Stage 2 attempt 5, seed 0 (1 opp.) | 44/48 | 44/48 | 4 → 3 |
+
+The first filter that helps all Stage 3 actors (mean 28.0 → 35.5 laps). Data: `data/filter5/`.
+
+**16. Shielded fine-tuning (run F) vs. control (run C).** Both continue run A for 1,500 episodes. Without a filter: F 20/48 (14 track departures), C 28/48 — the shield did not make the agent better on its own. With filter 4: F **38/48** (5 collisions), C 28/48. Data: `data/stage3_runF_runC/`.
+
 ### Track names used in the thesis
 
 The thesis names every track by its role; the code and the run folders keep the original file names.
@@ -100,6 +114,8 @@ Live training dashboard:
 
 | ![Stage 3 both seeds](assets/figures/fig_s3_seeds.png) Stage 3, both seeds, all versions | ![Stage 3 grid](assets/figures/fig_s3_grid.png) Every Stage 3 test drive in six versions (seed 0) |
 | ![Before/after](assets/figures/fig_s3_beforeafter.png) Same drive before and after Stage 3 training | ![Shielded training](assets/figures/fig_shieldtrain.png) Shielded training in Stages 2 and 3 |
+
+| ![Filter 5](assets/figures/fig_f5.png) Filter 5 on all actors | |
 
 All figures of the thesis that were produced by this project are in [`assets/figures/`](assets/figures/) (training curves, collisions and violations per run, map catalogue, picture series).
 
