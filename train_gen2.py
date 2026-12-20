@@ -8,7 +8,7 @@ from sac2 import SAC2
 from nstep import NStepReplay
 from ckpt import save_buffer, load_buffer, save_progress, load_progress
 from env_gen2 import MAD76GenEnvOpp, OBS_DIM, OBS_DIM_WIDE
-from agent_io import load_actor_widened
+from agent_io import load_actor_widened, load_actor_history
 from genlib import load_tracks, pick
 
 p = argparse.ArgumentParser()
@@ -38,16 +38,26 @@ p.add_argument("--shield-train", type=int, default=0, help="shielded training: s
 p.add_argument("--shield-pen", type=float, default=0.5, help="shielded training: penalty for a corrected step, times the size of the correction (at most 1)")
 p.add_argument("--shield-fade", type=float, default=0.0, help="shielded training: the filter is used in an episode with probability 1 - episode/(fade * max episodes), so it is off after this share of the training (0 = always on)")
 p.add_argument("--shield-both", action="store_true", help="shielded training: also store the corrected (executed) action with the unpenalized reward")
+p.add_argument("--history", type=int, default=1, help="recipe step 3: the actor sees the last N observations (1 = only the current one); the weights of the earlier ones start at zero")
+p.add_argument("--coll-grade", type=float, default=0.0, help="recipe step 4: collision penalty 0.5 + coll_grade * (ego speed / 0.45 m/s, at most 1) instead of 1.0 (0 = unchanged)")
+p.add_argument("--lane-change", type=float, nargs=2, default=[1.0, 3.0], help="recipe step 2 (training only): range of the time between two opponent lane changes [s]")
+p.add_argument("--scen", type=float, default=0.0, help="recipe step 2 (training only): probability that the first opponent stands or crawls in the own lane 0.25-0.6 m ahead")
+p.add_argument("--short-x2", action="store_true", help="recipe step 2 (training only): training tracks shorter than 4 m are drawn twice as often")
+p.add_argument("--coll-replay", type=float, default=0.0, help="recipe step 2: share of every batch drawn from a memory of the last 40 steps before each collision (0 = off)")
 p.add_argument("--wide", action="store_true", help="attempt 6: 10 extra inputs (0.15 m behind to 0.50 m ahead, lateral speed); new input weights start at zero")
 args = p.parse_args()
 OUT = args.out; os.makedirs(OUT, exist_ok=True)
 STATE, BUF, PROG = (os.path.join(OUT, n) for n in ("state.pt", "buffer.npz", "progress.json"))
 os.environ["EXTRA_MAPS"] = "1"; os.environ["EXTRA_X"] = "1"
 ALL = load_tracks(); tracks = pick(ALL, args.train_maps); vtracks = pick(ALL, args.val_maps); kref = tk0.kappa_max
+import env_gen2 as _eg2; _eg2.HISTORY = args.history
+ttracks = tracks + ([t for t in tracks if t.L < 4.0] if args.short_x2 else [])      # training draws only
 mk = lambda n, ph=0.3, near=0.0, sf=0.5, cp=0.0: MAD76GenEnvOpp(tracks, kref, use_s5=False, random_start=True, max_steps=args.max_steps, n_opp=n, p_hard=ph, v_range=(0.15, 0.40), near_prob=near, stand_frac=sf, close_pen=cp, close_T=args.close_T, wide=args.wide)
-env, eval_env = mk(args.n_opp, args.p_hard, args.near_prob, args.stand_frac, args.close_pen), mk(args.n_opp)   # evaluation and validation: default opponent mix
+env = MAD76GenEnvOpp(ttracks, kref, use_s5=False, random_start=True, max_steps=args.max_steps, n_opp=args.n_opp, p_hard=args.p_hard, v_range=(0.15, 0.40), near_prob=args.near_prob, stand_frac=args.stand_frac, close_pen=args.close_pen, close_T=args.close_T, wide=args.wide,
+                     coll_grade=args.coll_grade, lane_change=tuple(args.lane_change), scen=args.scen)
+eval_env = mk(args.n_opp)   # evaluation and validation: default opponent mix
 val_env = MAD76GenEnvOpp(vtracks, kref, use_s5=False, random_start=True, max_steps=args.max_steps, n_opp=args.n_opp, p_hard=0.3, v_range=(0.15, 0.40), wide=args.wide)
-OD = OBS_DIM_WIDE if args.wide else OBS_DIM
+OD = (OBS_DIM_WIDE if args.wide else OBS_DIM) * args.history
 SHT = None
 if args.shield_train:   # filter settings chosen in Stage 2 (headway 0.3 s, lateral 0.055 m; t_act 0.8 s, clear 0.09 m)
     from shield import Shield
@@ -57,6 +67,8 @@ if args.shield_train:   # filter settings chosen in Stage 2 (headway 0.3 s, late
 agent = SAC2(obs_dim=OD, gamma=0.992, tau=0.1, lr_critic=1e-3, lr_actor=args.actor_lr, seed=args.seed)
 buf = NStepReplay(100_000, OD, 2, args.n_step, 0.992, seed=args.seed)
 BATCH = 64
+if args.history > 1 or args.coll_grade > 0 or args.scen > 0 or args.short_x2 or args.coll_replay > 0 or tuple(args.lane_change) != (1.0, 3.0):
+    print(f"recipe: history {args.history} observations | collision penalty graded {args.coll_grade} | lane changes every {args.lane_change[0]}-{args.lane_change[1]} s | scenario prob {args.scen} | short tracks x2 {args.short_x2} | collision replay share {args.coll_replay}", flush=True)
 print(f"train maps {[t.name for t in tracks]} | kappa_ref {kref:.1f} | s5 OFF | random start True | {args.n_opp} opponent(s)", flush=True)
 print(f"training opponents: p_hard {args.p_hard}, standing share of hard {args.stand_frac}, near_prob {args.near_prob} | closing penalty {args.close_pen} (T {args.close_T} s) | validation drives {args.val_drives} | inputs {OD}", flush=True)
 log, evals, best, steps, elapsed0, start_ep = [], [], -1e9, 0, 0.0, 1
@@ -72,7 +84,9 @@ if args.resume and os.path.exists(PROG):
     for f_ in ("episodes.csv", "evals.csv"): trim(os.path.join(OUT, f_), pr["episode"])
     print(f"RESUMED at episode {start_ep} | best eval so far {best:.1f} | steps {steps}", flush=True)
 else:
-    load_actor_widened(agent, args.init_actor) if args.wide else agent.load_actor(args.init_actor); agent.set_alpha(args.init_alpha)
+    if args.history > 1: load_actor_history(agent, args.init_actor, args.history, args.wide)
+    else: load_actor_widened(agent, args.init_actor) if args.wide else agent.load_actor(args.init_actor)
+    agent.set_alpha(args.init_alpha)
     print(f"starting from the actor {args.init_actor}", flush=True)
     solo = mk(0)
     for ep in range(args.warm_solo_episodes):
@@ -138,8 +152,15 @@ def record_eval(ep, ev, c, v):
     if ch: save_rec()
 
 t0 = time.time(); st = {"alpha": float("nan")}; shlog = []; shrng = np.random.default_rng(args.seed + 777)
+cbuf = NStepReplay(20_000, OD, 2, args.n_step, 0.992, seed=args.seed + 555) if args.coll_replay > 0 else None
+def sample_batch():
+    if cbuf is None or cbuf.size < BATCH:
+        return buf.sample(BATCH)
+    nc = int(round(BATCH * args.coll_replay)); b1, b2 = buf.sample(BATCH - nc), cbuf.sample(nc)
+    return {k: np.concatenate([b1[k], b2[k]]) for k in b1}
 for ep in range(start_ep, args.max_episodes + 1):
     o, info0 = env.reset(seed=args.seed * 1_000_000 + ep); R, n, col, vio, spd, nsh = 0.0, 0, False, False, 0.0, 0
+    eptr = []
     sh_on = SHT is not None and (args.shield_fade <= 0 or shrng.random() < 1.0 - ep / (args.shield_fade * args.max_episodes))
     op = env.opps[0]; om, ov = str(op.mode), float(op.v_ref)
     otypes = ";".join("stand" if q.mode == "stand" else ("crawl" if q.v_ref < 0.13 else "normal") for q in env.opps)
@@ -151,8 +172,13 @@ for ep in range(start_ep, args.max_episodes + 1):
         if d > 1e-6:                                                   # the actor's own action is stored, with the penalty
             if args.shield_both: alt = (np.asarray(ae, np.float32), r)  # and the executed one with the plain reward
             r -= args.shield_pen * min(1.0, d); nsh += 1
-        buf.add(o, a, r, o2, te, tr, alt=alt); o = o2; R += r; n += 1; steps += 1; col |= info["collision"]; vio |= info["rear_outside"]; spd += info["speed"]
-        st = agent.update(buf.sample(BATCH))
+        buf.add(o, a, r, o2, te, tr, alt=alt)
+        if cbuf is not None:
+            eptr.append((o, a, r, o2, te, tr))
+            if info["collision"]:                     # the last 40 steps before the collision go into the collision memory
+                for q in eptr[-40:]: cbuf.add(*q)
+        o = o2; R += r; n += 1; steps += 1; col |= info["collision"]; vio |= info["rear_outside"]; spd += info["speed"]
+        st = agent.update(sample_batch())
         if te or tr: break
     log.append([ep, float(R), n, int(col), int(vio)])
     ended = "collision" if (te and info["collision"]) else ("crash" if te else "timeout")

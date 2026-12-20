@@ -25,8 +25,12 @@ BACKUP_MOTOR = -1.0      # lowest motor command: motor off, the car rolls out (a
 
 
 class Shield6(Shield5):
-    def __init__(self, horizon=4, backup=12, lanes="own", check_every=2, **kw):
+    def __init__(self, horizon=4, backup=12, lanes="own", check_every=2, sense_wide=False, **kw):
         super().__init__(**kw)
+        # step 1b: the filter (not the actor) watches the opponents 0.50 m ahead and 0.15 m behind (range of attempt 6)
+        # (opponents up to 0.10 m beyond the range are included, as in filter 6)
+        self.ahead, self.behind = ((0.50, 0.15) if sense_wide else (R_SENSE, BEHIND))
+        self.ahead, self.behind = self.ahead + 0.10, self.behind + 0.10
         self.horizon, self.backup, self.lanes, self.check_every = int(horizon), int(backup), lanes, int(check_every)
         self.cands = sorted(((ds, dm) for ds in STEER for dm in MOTOR if (ds, dm) != (0.0, 0.0)),
                             key=lambda c: abs(c[0]) + 0.5 * abs(c[1]))
@@ -46,7 +50,7 @@ class Shield6(Shield5):
             v = max(0.0, float(op.x[0]))
             s5o, s3o, _ = tk.frenet(op.x[1:3], op.x[3])
             ds = (s5o - s5e + tk.L / 2) % tk.L - tk.L / 2
-            if not (-BEHIND - 0.10 < ds < R_SENSE + 0.10):    # far opponents cannot be reached within the prediction
+            if not (-self.behind < ds < self.ahead):             # only opponents near the sensing range of the filter
                 continue
             if v < self.v_stat:
                 out.append([[op.x.copy()] * n_steps]); continue

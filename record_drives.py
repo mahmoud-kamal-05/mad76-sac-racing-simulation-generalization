@@ -25,6 +25,7 @@ ap.add_argument("--horizon", type=int, default=12)
 ap.add_argument("--v-pass", type=float, default=0.15, help="version 5: speed limit while driving around a stationary car [m/s]")
 ap.add_argument("--backup", type=int, default=12, help="version 6: steps of the backup manoeuvre in the prediction")
 ap.add_argument("--lanes", default="own", choices=["own", "all"], help="version 6: opponent prediction on its own lateral offset, or also on every lane")
+ap.add_argument("--sense-wide", action="store_true", help="version 6: the filter watches opponents 0.50 m ahead and 0.15 m behind (step 1b)")
 ap.add_argument("--out", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "media", "drives"))
 a = ap.parse_args()
 maps, n_drives, seed0 = SETS[a.set]
@@ -44,8 +45,8 @@ for hw in a.headway:
         sh = {2: lambda: Shield2(headway=hw, lat=a.lat, t_act=a.t_act, clear=a.clear), 3: lambda: BoundaryFilter(horizon=a.horizon),
               4: lambda: CombinedFilter(headway=hw, lat=a.lat, t_act=a.t_act, clear=a.clear, horizon=a.horizon),
               5: lambda: __import__("shield5").Shield5(headway=hw, lat=a.lat, t_act=a.t_act, clear=a.clear, v_pass=a.v_pass),
-          6: lambda: __import__("shield6").Shield6(headway=hw, lat=a.lat, t_act=a.t_act, clear=a.clear, v_pass=a.v_pass, horizon=a.horizon, backup=a.backup, lanes=a.lanes)}[a.version]()
-        ftag = ("solo_" if a.no_opp else "") + f"filter{a.version}" + (f"_h{a.horizon}" if a.version in (3, 4) else "") + (f"_v{a.v_pass:.2f}" if a.version == 5 else "") + (f"_h{a.horizon}_{a.lanes}_v{a.v_pass:.2f}" if a.version == 6 else "")
+          6: lambda: __import__("shield6").Shield6(headway=hw, lat=a.lat, t_act=a.t_act, clear=a.clear, v_pass=a.v_pass, horizon=a.horizon, backup=a.backup, lanes=a.lanes, sense_wide=a.sense_wide)}[a.version]()
+        ftag = ("solo_" if a.no_opp else "") + f"filter{a.version}" + (f"_h{a.horizon}" if a.version in (3, 4) else "") + (f"_v{a.v_pass:.2f}" if a.version == 5 else "") + (f"_h{a.horizon}_{a.lanes}_v{a.v_pass:.2f}" + ("_wide" if a.sense_wide else "") if a.version == 6 else "")
     if a.n_opp > 1 and not a.no_opp: ftag = f"{a.n_opp}opp_" + ftag
     d = os.path.join(a.out, actor_tag, a.set, ftag); os.makedirs(d, exist_ok=True)
     index, tot = [], {}

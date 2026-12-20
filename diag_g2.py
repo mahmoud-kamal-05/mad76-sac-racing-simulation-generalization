@@ -27,6 +27,7 @@ ap.add_argument("--edge", type=float, default=0.0, help="versions 3 and 4: extra
 ap.add_argument("--v-pass", type=float, default=0.15, help="version 5: speed limit while driving around a stationary car [m/s]")
 ap.add_argument("--backup", type=int, default=12, help="version 6: steps of the backup manoeuvre in the prediction")
 ap.add_argument("--lanes", default="own", choices=["own", "all"], help="version 6: opponent prediction on its own lateral offset, or also on every lane")
+ap.add_argument("--sense-wide", action="store_true", help="version 6: the filter watches opponents 0.50 m ahead and 0.15 m behind (step 1b)")
 a = ap.parse_args()
 T = load_tracks(); ag, WIDE = load_agent(a.actor)
 print(f"actor {a.actor} | maps {a.maps} | {a.drives} drives per map | sensing range {R_SENSE} m")
@@ -36,7 +37,7 @@ for hw in a.headway:
            3: lambda: BoundaryFilter(horizon=a.horizon, edge=a.edge),
            4: lambda: CombinedFilter(headway=hw, lat=a.lat, t_act=a.t_act, clear=a.clear, horizon=a.horizon, edge=a.edge),
            5: lambda: __import__("shield5").Shield5(headway=hw, lat=a.lat, t_act=a.t_act, clear=a.clear, v_pass=a.v_pass),
-          6: lambda: __import__("shield6").Shield6(headway=hw, lat=a.lat, t_act=a.t_act, clear=a.clear, v_pass=a.v_pass, horizon=a.horizon, backup=a.backup, lanes=a.lanes)}
+          6: lambda: __import__("shield6").Shield6(headway=hw, lat=a.lat, t_act=a.t_act, clear=a.clear, v_pass=a.v_pass, horizon=a.horizon, backup=a.backup, lanes=a.lanes, sense_wide=a.sense_wide)}
     sh = mkf[a.version]() if (hw > 0 or a.version == 3) else None
     S = collections.Counter(); per = collections.defaultdict(collections.Counter); lt = []
     for n in a.maps:

@@ -14,6 +14,9 @@ FREE_BEHIND = 0.60   # Stage 3: free distance kept behind the ego car at the sta
 R_WIDE, BEHIND_WIDE, VLAT_NORM = 0.50, 0.15, 0.20
 OBS_DIM, OBS_DIM_WIDE = 19, 29
 OFF = {"ideal": 0.0, "left": 0.045, "right": -0.045}
+# history of observations (recipe step 3): the observation is the current one followed by the HISTORY-1 previous ones.
+# Set by agent_io.load_agent from the input size of the actor, or by train_gen2 --history. 1 = unchanged.
+HISTORY = 1
 LANES = tuple(OFF)
 
 
@@ -26,7 +29,7 @@ class OppG:
     def reset(self, tk, s5, lane, v_ref, mode="follow", switching=True, yaw=0.0):
         self.tk, self.mode, self.v_ref, self.switching = tk, mode, float(v_ref), switching
         self.lane_from = self.lane_to = lane; self.w = 1.0
-        self.t_next = float(self.rng.uniform(1.0, 3.0))
+        self.t_next = float(self.rng.uniform(*getattr(self, "tch", (1.0, 3.0))))
         x0, y0, yaw0 = tk.pose_at(s5, OFF[lane])
         if mode == "stand":
             self.x = np.array([0.0, x0, y0, yaw]); u = (0.0, 0.0)
@@ -42,7 +45,7 @@ class OppG:
             if self.w >= 1.0 and self.t_next <= 0.0:
                 self.lane_from = self.lane_to
                 self.lane_to = LANES[int(self.rng.integers(len(LANES)))]
-                self.w = 0.0; self.t_next = float(self.rng.uniform(1.0, 3.0))
+                self.w = 0.0; self.t_next = float(self.rng.uniform(*getattr(self, "tch", (1.0, 3.0))))
         self.w = min(1.0, self.w + dy.Ts / self.T_CHANGE)
         e = (1.0 - self.w) * OFF[self.lane_from] + self.w * OFF[self.lane_to]
         tx, ty, _ = tk.pose_at(s5 + self.LD, e)
@@ -64,11 +67,19 @@ class OppG:
 class MAD76GenEnvOpp(MAD76GenEnv):
     def __init__(self, tracks, kappa_ref, use_s5=False, random_start=True, max_steps=200,
                  n_opp=1, p_hard=0.3, v_range=(0.15, 0.40), near_prob=0.0,
-                 stand_frac=0.5, close_pen=0.0, close_T=0.6, close_lat=0.035, close_d0=0.10, wide=False):
+                 stand_frac=0.5, close_pen=0.0, close_T=0.6, close_lat=0.035, close_d0=0.10, wide=False,
+                 history=None, coll_grade=0.0, lane_change=(1.0, 3.0), scen=0.0):
         super().__init__(tracks, kappa_ref, use_s5=use_s5, random_start=random_start, max_steps=max_steps)
         self.wide = wide
-        if wide:
-            self.observation_space = spaces.Box(-1.0, 1.0, shape=(OBS_DIM_WIDE,), dtype=np.float32)
+        # recipe steps 2-4 (training only; the defaults keep the earlier behaviour and random draws unchanged):
+        # coll_grade: collision penalty 0.5 + coll_grade * (ego speed / 0.45 m/s, at most 1) instead of 1.0
+        # lane_change: range of the time between two lane changes of an opponent [s]
+        # scen: probability that the first opponent is placed in the ego car's lane, close ahead, stationary or slow
+        self.history = int(HISTORY if history is None else history)
+        self.coll_grade, self.lane_change, self.scen = float(coll_grade), tuple(lane_change), float(scen)
+        base = OBS_DIM_WIDE if wide else OBS_DIM
+        if wide or self.history > 1:
+            self.observation_space = spaces.Box(-1.0, 1.0, shape=(base * self.history,), dtype=np.float32)
         self.n_opp, self.p_hard, self.v_range = n_opp, p_hard, v_range
         self.near_prob = near_prob
         # share of standing opponents among the hard ones (0.5 = original behaviour, same random draws)
@@ -96,9 +107,10 @@ class MAD76GenEnvOpp(MAD76GenEnv):
         ahead = float(rng.uniform(0.25, min(0.6, hi))) if (self.near_prob > 0 and rng.random() < self.near_prob) else float(rng.uniform(0.25, hi))
         if self.n_opp <= 1:                     # one opponent: unchanged (same random draws as in Stage 2)
             for _ in range(self.n_opp):
-                o = OppG(rng); self._place(o, (self.s5 + ahead) % L); self.opps.append(o)
+                o = OppG(rng); o.tch = self.lane_change; self._place(o, (self.s5 + ahead) % L); self.opps.append(o)
                 ahead += float(rng.uniform(0.3, 0.5))
-            return self._obs(), info
+            self._scenario()
+            return self._stack0(self._obs()), info
         # several opponents (Stage 3): gaps of 0.3-0.5 m between them; on a short track the positions are compressed
         # so that the last opponent stays at least FREE_BEHIND ahead of the ego car's start (no car on top of the ego car)
         pos = [ahead]
@@ -108,8 +120,33 @@ class MAD76GenEnvOpp(MAD76GenEnv):
         if pos[-1] > top:
             pos = [0.25 + (p - pos[0]) * (top - 0.25) / max(pos[-1] - pos[0], 1e-9) for p in pos]
         for p in pos:
-            o = OppG(rng); self._place(o, (self.s5 + p) % L); self.opps.append(o)
-        return self._obs(), info
+            o = OppG(rng); o.tch = self.lane_change; self._place(o, (self.s5 + p) % L); self.opps.append(o)
+        self._scenario()
+        return self._stack0(self._obs()), info
+
+    def _scenario(self):
+        """recipe step 2: with probability scen, the first opponent stands or crawls in the ego car's lane 0.25-0.6 m ahead"""
+        if self.scen <= 0 or not self.opps or self.np_random.random() >= self.scen:
+            return
+        rng, tk = self.np_random, self.tk
+        lane = min(OFF, key=lambda k: abs(OFF[k] - self.s3)); s5 = (self.s5 + float(rng.uniform(0.25, 0.6))) % tk.L
+        o = self.opps[0]
+        if rng.random() < 0.6:
+            o.reset(tk, s5, lane, 0.0, mode="stand", switching=False, yaw=float(tk.pose_at(s5, OFF[lane])[2]))
+        else:
+            o.reset(tk, s5, lane, float(rng.uniform(0.03, 0.12)), mode="follow", switching=True)
+
+    def _stack0(self, o):
+        if self.history <= 1:
+            return o
+        self._hq = [o] * self.history
+        return np.concatenate(self._hq)
+
+    def _stack(self, o):
+        if self.history <= 1:
+            return o
+        self._hq = [o] + self._hq[:-1]
+        return np.concatenate(self._hq)
 
     def _obs(self):
         o = super()._obs()
@@ -178,13 +215,13 @@ class MAD76GenEnvOpp(MAD76GenEnv):
         self.n += 1
         for op in self.opps:
             op.step()
-        obs = self._obs()
+        obs = self._stack(self._obs())
         ds = (self.s5 - self.s5_prev + tk.L / 2) % tk.L - tk.L / 2
         self.s5_prev = self.s5
         ins = tk.inside(self._car_points())
         col = any(collide(self.x, op.x) for op in self.opps)
         if col:
-            reward, term = -1.0, True
+            reward, term = (-1.0 if self.coll_grade <= 0 else -(0.5 + self.coll_grade * min(1.0, float(self.x[0]) / 0.45))), True
         else:
             reward = -2.0 if not ins[0] else ds / _dy.Ts
             term = not bool(ins[1:].any())
