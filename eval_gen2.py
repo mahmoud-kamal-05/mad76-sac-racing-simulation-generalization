@@ -33,8 +33,9 @@ if a.headway > 0 or a.version == 3:
           3: lambda: BoundaryFilter(horizon=a.horizon, edge=a.edge),
           4: lambda: CombinedFilter(headway=a.headway, lat=a.lat, t_act=a.t_act, clear=a.clear, horizon=a.horizon, edge=a.edge),
           5: lambda: __import__("shield5").Shield5(headway=a.headway, lat=a.lat, t_act=a.t_act, clear=a.clear, v_pass=a.v_pass),
-          6: lambda: __import__("shield6").Shield6(headway=a.headway, lat=a.lat, t_act=a.t_act, clear=a.clear, v_pass=a.v_pass, horizon=a.horizon, backup=a.backup, lanes=a.lanes, sense_wide=a.sense_wide)}[a.version]()
-print("safety filter:", "off" if SH is None else f"on (version {a.version}), headway {a.headway} s, lateral {a.lat} m" + (f", t_act {a.t_act} s, clear {a.clear} m" if a.version in (2, 4, 5, 6) else "") + (f", v_pass {a.v_pass} m/s" if a.version in (5, 6) else "") + (f", horizon {a.horizon} + backup {a.backup} steps, opponent lanes {a.lanes}" + (", wide view" if a.sense_wide else "") if a.version == 6 else "") + (f", horizon {a.horizon} steps, edge {a.edge} m" if a.version in (3, 4) else ""))
+          6: lambda: __import__("shield6").Shield6(headway=a.headway, lat=a.lat, t_act=a.t_act, clear=a.clear, v_pass=a.v_pass, horizon=a.horizon, backup=a.backup, lanes=a.lanes, sense_wide=a.sense_wide),
+          7: lambda: __import__("shield7").Shield7(headway=a.headway, lat=a.lat, t_act=a.t_act, clear=a.clear, v_pass=a.v_pass, horizon=a.horizon, backup=a.backup, lanes=a.lanes)}[a.version]()
+print("safety filter:", "off" if SH is None else f"on (version {a.version}), headway {a.headway} s, lateral {a.lat} m" + (f", t_act {a.t_act} s, clear {a.clear} m" if a.version in (2, 4, 5, 6) else "") + (f", v_pass {a.v_pass} m/s" if a.version in (5, 6, 7) else "") + (f", horizon {a.horizon} + backup {a.backup} steps, opponent lanes {a.lanes}" + (", wide view" if a.sense_wide else "") if a.version in (6, 7) else "") + (f", horizon {a.horizon} steps, edge {a.edge} m" if a.version in (3, 4) else ""))
 print(f"actor {a.actor} | s5 OFF | kappa_ref {tk0.kappa_max:.1f} | {a.starts} starts per map | opponents {0 if a.no_opp else a.n_opp}\n")
 print(f"{'map':8s} {'L [m]':>6s} {'laps done':>10s} {'collisions':>11s} {'left track':>11s} {'rear out':>9s} {'lap frac':>9s} {'lap time':>9s}")
 rows, fr_all = [], []

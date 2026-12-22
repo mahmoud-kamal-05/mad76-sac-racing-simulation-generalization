@@ -68,6 +68,8 @@ The first filter that helps all Stage 3 actors (mean 28.0 → 35.5 laps). Data: 
 
 **17. Filter 6 — predictive safety filter (no training), first actor.** Filter 5 + a backup check: the action is rolled out a few steps ahead and must leave a safe way to stop, with the opponents predicted along the road. Horizon and opponent prediction chosen on V1/V2, one test on H1–H6. Stage 3 run A, seed 0: **37/48** (no filter 31, filter 5 34), collisions 16 → 9, opponent-free 48/48. On validation it was weaker than filter 5 (44 vs 49/64) and laps take 21–41 % longer. The other six actors are running. Data: `data/filter6/`.
 
+**18. Final training (running).** Goal: fewer collisions without losing speed. Filter 7 (`shield7.py`): filter 6 with half the time gap of the throttle rule (0.15 s) and a more robust check (opponents may brake, 0.012 m safety margin, check in every step). Runs GA and GS continue run A (seed 0) for 1,500 episodes with: history of 3 observations, stationary/slow car in the own lane in 30 % of the episodes, frequent lane changes and sudden braking of the opponents, short tracks twice as often, collision memory, GT Sophy-style collision penalty (small for any contact, larger when at fault) and a bonus for every opponent passed. GA learns without a filter; GS learns with filter 7 (small correction penalty) and is selected with it. Scripts: `tools/run_chain2.sh` → `tools/run_final.sh` + `tools/run_f7.sh`. (Replaces the earlier plan `run_f6wide.sh` / `run_recipe.sh`, which was not run.)
+
 ### Track names used in the thesis
 
 The thesis names every track by its role; the code and the run folders keep the original file names.

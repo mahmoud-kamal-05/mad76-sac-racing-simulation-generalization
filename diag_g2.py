@@ -37,7 +37,8 @@ for hw in a.headway:
            3: lambda: BoundaryFilter(horizon=a.horizon, edge=a.edge),
            4: lambda: CombinedFilter(headway=hw, lat=a.lat, t_act=a.t_act, clear=a.clear, horizon=a.horizon, edge=a.edge),
            5: lambda: __import__("shield5").Shield5(headway=hw, lat=a.lat, t_act=a.t_act, clear=a.clear, v_pass=a.v_pass),
-          6: lambda: __import__("shield6").Shield6(headway=hw, lat=a.lat, t_act=a.t_act, clear=a.clear, v_pass=a.v_pass, horizon=a.horizon, backup=a.backup, lanes=a.lanes, sense_wide=a.sense_wide)}
+          6: lambda: __import__("shield6").Shield6(headway=hw, lat=a.lat, t_act=a.t_act, clear=a.clear, v_pass=a.v_pass, horizon=a.horizon, backup=a.backup, lanes=a.lanes, sense_wide=a.sense_wide),
+          7: lambda: __import__("shield7").Shield7(headway=hw, lat=a.lat, t_act=a.t_act, clear=a.clear, v_pass=a.v_pass, horizon=a.horizon, backup=a.backup, lanes=a.lanes)}
     sh = mkf[a.version]() if (hw > 0 or a.version == 3) else None
     S = collections.Counter(); per = collections.defaultdict(collections.Counter); lt = []
     for n in a.maps:
