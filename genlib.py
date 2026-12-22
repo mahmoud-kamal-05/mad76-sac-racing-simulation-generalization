@@ -18,6 +18,10 @@ def load_tracks():
         for mat in sorted(glob.glob("data/extra/[xyz]*_params.mat")):
             nm = os.path.basename(mat).split("_")[0]
             T[nm] = Track(mat, json.load(open(mat.replace("_params.mat", "_info.json")))["FINISH"], nm)
+    if os.environ.get("FRESH"):          # fresh tracks of the final test (tools/make_fresh_tracks.py)
+        for mat in sorted(glob.glob("data/fresh/f*_params.mat")):
+            nm = os.path.basename(mat).split("_")[0]
+            T[nm] = Track(mat, json.load(open(mat.replace("_params.mat", "_info.json")))["FINISH"], nm)
     return T
 
 
