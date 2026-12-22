@@ -26,5 +26,5 @@ for a, n in zip(axs.ravel(), order):
     a.plot([x0 + 0.04 * (x1 - x0), x0 + 0.04 * (x1 - x0) + 0.5], [y0 + 0.04 * (y1 - y0)] * 2, "k-", lw=2)
     a.text(x0 + 0.04 * (x1 - x0) + 0.25, y0 + 0.07 * (y1 - y0), "0.5 m", ha="center", fontsize=7)
 h = [plt.Line2D([], [], color=COL[k], lw=4) for k in ("train", "val", "test")] + [plt.Line2D([], [], marker="o", ls="", color="#f1c40f")]
-axs.ravel()[-1].legend(h, ["training maps (Multi-Map experiment and Stages 2, 3)", "validation maps (Stage 2, attempts 2-6)", "test maps (held out)", "finish line"], loc="center", fontsize=10, frameon=False)
+axs.ravel()[-1].legend(h, ["training maps (No-Position + Random-Start\n+ Multi-Map experiment, Stages 2 and 3)", "validation maps (Stage 2, attempts 2-6)", "test maps (held out)", "finish line"], loc="center", fontsize=10, frameon=False)
 plt.tight_layout(); plt.savefig(sys.argv[1]); plt.close()

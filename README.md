@@ -18,10 +18,10 @@ Learned driving policies for miniature autonomous cars are usually trained and t
 |---|---|
 | Unchanged Stage 1 policy (baseline) | 14 % |
 | Remove the lap-position input (**No-Position** experiment) | 22–26 % |
-| + start each episode at a random position (**Random-Start** experiment) | 50–74 % |
-| + train on five tracks (**Multi-Map** experiment) | **94–100 %** |
+| + start each episode at a random position (**No-Position + Random-Start** experiment) | 50–74 % |
+| + train on five tracks (**No-Position + Random-Start + Multi-Map** experiment) | **94–100 %** |
 
-With the last checkpoints of three seeds, the Multi-Map experiment completed all drives on each of **eight held-out tracks**, four of them procedurally generated. All held-out results in this project are **zero-shot**: the agent never trained on these tracks and is not trained further while driving them.
+With the last checkpoints of three seeds, the No-Position + Random-Start + Multi-Map experiment completed all drives on each of **eight held-out tracks**, four of them procedurally generated. All held-out results in this project are **zero-shot**: the agent never trained on these tracks and is not trained further while driving them.
 
 **4. Adding an opponent car.** The curriculum was extended with an opponent on several tracks in six attempts. The first learned the opponent task but lost generalization; the second kept it by selecting checkpoints on the validation tracks V1 and V2; the third (three seeds) completed **29–40 of 48 laps** with an opponent on the six held-out tracks H1–H6 (zero-shot); the fourth (closer opponents in training, checkpoint chosen on 48 validation drives) completed **35–36 of 48**. The opponent-free control stayed at 48 of 48 throughout, so the remaining failures are collisions.
 
@@ -72,11 +72,14 @@ The first filter that helps all Stage 3 actors (mean 28.0 → 35.5 laps). Data: 
 
 ### Experiment and run names used in the thesis
 
+The generalization experiments are named after what they change; each one adds one change to the one before it.
+
+
 | Thesis name | Run folder(s) | What it is |
 |---|---|---|
 | No-Position experiment | `gen_A` | lap-position input removed, training on T1 only |
-| Random-Start experiment | `gen_C` | as No-Position, random start position in every episode |
-| Multi-Map experiment | `gen_B`, `gen_B_s1`, `gen_B_s2` | as Random-Start, on the five training tracks T1-T5 |
+| No-Position + Random-Start experiment | `gen_C` | No-Position plus a random start position in every episode |
+| No-Position + Random-Start + Multi-Map experiment | `gen_B`, `gen_B_s1`, `gen_B_s2` | No-Position + Random-Start plus training on the five tracks T1-T5 |
 | Baseline | `gen3_A_s0`, `gen3_A_s1` | Stage 3 from the attempt-5 actor (19 inputs) |
 | Wide-Perception | `gen3_B_s0`, `gen3_B_s1` | Stage 3 from the attempt-6 actor (extended perception range) |
 | Shielded Training | `gen3_S_s0` | as Baseline, filter 2 active while learning |
@@ -170,9 +173,9 @@ Training runs (from thesis Appendix A). Each run writes its checkpoints and logs
 | Run | Command |
 |---|---|
 | No-Position | `python train_gen.py --train-maps mad76 --max-episodes 2500 --out runs/gen_A` |
-| Random-Start | `python train_gen_B.py --train-maps mad76 --random-start --max-episodes 4000 --seed 0 --out runs/gen_C` |
-| Multi-Map, seed 0 | `python train_gen_B.py --train-maps mad76 map4 map6 map2 map8 --random-start --max-episodes 4000 --seed 0 --out runs/gen_B` |
-| Multi-Map, seeds 1 and 2 | same command with `--seed 1 --out runs/gen_B_s1` and `--seed 2 --out runs/gen_B_s2` |
+| No-Position + Random-Start | `python train_gen_B.py --train-maps mad76 --random-start --max-episodes 4000 --seed 0 --out runs/gen_C` |
+| No-Position + Random-Start + Multi-Map, seed 0 | `python train_gen_B.py --train-maps mad76 map4 map6 map2 map8 --random-start --max-episodes 4000 --seed 0 --out runs/gen_B` |
+| No-Position + Random-Start + Multi-Map, seeds 1 and 2 | same command with `--seed 1 --out runs/gen_B_s1` and `--seed 2 --out runs/gen_B_s2` |
 | Stage 2, attempt 3 | `python train_gen2.py --init-actor runs/gen_B/actor_last.pt --seed 0 --actor-lr 3e-5 --p-hard 0.5 --out runs/gen2_v3` |
 | Stage 2, attempt 4 | `python train_gen2.py --init-actor runs/gen_B/actor_last.pt --seed 0 --actor-lr 3e-5 --p-hard 0.5 --near-prob 0.5 --val-drives 48 --out runs/gen2_v4` |
 | Stage 2, attempt 5 | `python train_gen2.py --init-actor runs/gen2_v4/actor_bestval.pt --seed 0 --actor-lr 3e-5 --p-hard 0.5 --stand-frac 0.6 --near-prob 0.5 --close-pen 0.5 --close-T 0.6 --val-drives 48 --max-episodes 1500 --out runs/gen2_v5` |
@@ -188,7 +191,7 @@ python eval_gen2.py --actor runs/gen_B/actor_last.pt --maps all
 `eval_gen.py` also drives the MAD76 training track; `eval_gen2.py` skips it. Use `--use-s5` only for actors that were trained with the lap-position input (the Stage 1 baseline). The extra held-out maps (`newmap` and the generated tracks) are loaded by setting `EXTRA_MAPS=1 EXTRA_X=1` before the evaluation command.
 
 ## Repository layout
-- `train_gen.py`, `train_gen_B.py`, `train_gen2.py`: training (No-Position, Random-Start/Multi-Map experiments and Stages 2, 3)
+- `train_gen.py`, `train_gen_B.py`, `train_gen2.py`: training (generalization experiments and Stages 2, 3)
 - `eval_gen.py`, `eval_gen2.py`: held-out evaluation (without and with opponents)
 - `shield.py`: rule-based safety filter (throttle only) on top of a trained actor
 - `shield2.py`: throttle-and-steering safety filter: the throttle rule plus evasive steering away from an opponent in the path
