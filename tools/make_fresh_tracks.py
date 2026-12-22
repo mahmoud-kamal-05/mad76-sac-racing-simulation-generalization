@@ -1,22 +1,13 @@
 """Fresh test tracks for the final zero-shot test (thesis Section "Final Test on Fresh Tracks").
 
-Eight closed tracks of different lengths, shapes, curvature and difficulty are generated with tools/trackgen.py from
-FIXED seeds that were never used before, so that the final test covers every kind of layout:
-
-  name  style                      length   shape and what it tests
-  f1    short and twisty           2.5 m    many corners on a very short lap; crowded with three opponents
-  f2    oval with straights        6 m      stretched, few corners; long straights at full speed, then braking
-  f3    S-curves                   5 m      alternating left/right corners; changes of direction
-  f4    hairpins                   8 m      few very tight corners joined by straights; hard braking and turning
-  f5    flowing                    18 m     long, smooth, gentle corners; the longest lap
-  f6    technical                  13 m     many tight corners in a row; the hardest layout
-  f7    wide and easy              4 m      wide lane (0.23 m), gentle corners; the easiest layout
-  f8    narrow and sharp           10 m     narrow lane (0.19 m), the sharpest corners allowed
-
-Every style has acceptance limits on mean |curvature|, sharpest corner and the share of straight track (|curvature|
-< 1 1/m); a random layout is drawn until one meets them. The centre-line radius is at least 0.10 m (0.12 m for the
-wide lane), so no lane edge folds. The tracks are written in the format of the other tracks (data/fresh/fN_params.mat
-+ fN_info.json) and are loaded only when FRESH=1 is set.
+Eight closed tracks are generated from FIXED seeds that were never used before. Each has a shape that none of the
+training, validation or test tracks has (those are ovals, wavy "flower" loops, a serpentine, a rounded rectangle and
+free-form circuits), and they differ in length (3-18 m), lane width (0.19-0.23 m) and corners:
+kidney, boomerang, heart, triangle, dog-bone, L-shape, cross and T-shape (see STYLES).
+Each shape is a polygon with randomised proportions; its corners are rounded by cutting them (chamfer), starting
+sharp, until the track is drivable (centre-line radius >= 0.10 m and above half the lane width, so no lane edge
+folds; lanes of different parts do not overlap). The tracks are written in the format of the other tracks
+(data/fresh/fN_params.mat + fN_info.json) and are loaded only when FRESH=1 is set.
 Rule: the tracks are created right before the final test and are neither plotted nor driven before it.
 usage: python tools/make_fresh_tracks.py [out_dir] [comma-separated seeds, for checks with other seeds]"""
 import json, os, sys
@@ -28,44 +19,71 @@ import trackgen as tg
 
 SEEDS = [910001, 910002, 910003, 910004, 910005, 910006, 910007, 910008]
 OUT = "data/fresh"
-#        name style                 L     width  r_min  control points  shape          mean|k|      max|k|       straight share
-STYLES = [("short and twisty",      2.5,  0.19,  0.10,  (9, 14),        "random",     (2.5, 6.0),  (7.0, 10.0), (0.0, 0.5)),
-          ("oval with straights",   6.0,  0.20,  0.10,  (6, 8),         "oval",       (0.8, 2.0),  (2.0, 10.0), (0.35, 1.0)),
-          ("S-curves",              5.0,  0.20,  0.10,  (10, 14),       "wavy",       (2.0, 5.0),  (5.0, 10.0), (0.0, 0.6)),
-          ("hairpins",              8.0,  0.19,  0.10,  (6, 10),        "hairpin",    (1.2, 3.5),  (8.0, 10.0), (0.3, 1.0)),
-          ("flowing",              18.0,  0.20,  0.10,  (12, 20),       "random",     (0.6, 1.6),  (2.0, 6.0),  (0.0, 1.0)),
-          ("technical",            13.0,  0.19,  0.10,  (20, 30),       "random",     (1.5, 4.5),  (7.5, 10.0), (0.0, 0.55)),
-          ("wide and easy",         4.0,  0.23,  0.12,  (6, 8),         "random",     (1.4, 2.4),  (2.0, 5.0),  (0.0, 1.0)),
-          ("narrow and sharp",     10.0,  0.19,  0.10,  (14, 22),       "random",     (1.4, 4.0),  (9.0, 10.0), (0.0, 0.7))]
+# Shapes that none of the training, validation or test tracks has (those are ovals, wavy "flower" loops, a
+# serpentine, a rounded rectangle and free-form circuits). Each is a polygon with randomised proportions whose
+# corners are rounded by cutting them (chamfer) until the track is drivable.
+#        name          L [m]  width  corner cut (0.12 = as sharp as drivable, larger = gentler)   what it tests
+STYLES = [("kidney",      3.0,  0.23,  0.40,  "easy: short lap with one long inward bend, wide lane"),
+          ("boomerang",   4.5,  0.20,  0.12,  "hard: V shape, two arms joined by a sharp inner corner"),
+          ("heart",       5.5,  0.21,  0.12,  "hard: inward notch at the top, pointed corner at the bottom"),
+          ("triangle",    7.0,  0.19,  0.30,  "medium: three long straights and three corners"),
+          ("dog-bone",    9.0,  0.20,  0.35,  "medium: two round ends joined by a narrow waist"),
+          ("L-shape",    11.0,  0.19,  0.12,  "hard: six sharp corners, one of them turning the other way"),
+          ("cross",      14.0,  0.20,  0.12,  "hardest: twelve sharp right-angle corners, alternately left and right"),
+          ("T-shape",    18.0,  0.19,  0.30,  "medium: long lap with a long bar and a narrow stem")]
 
 
-def genome(rng, L, n, shape):
-    if shape == "random":
-        return tg.random_genome(rng, length=L, n=n)
-    a = (np.arange(n) + rng.uniform(-0.2, 0.2, n)) * 2 * np.pi / n
-    if shape == "oval":                                    # stretched ellipse: two long straights
-        ar = rng.uniform(2.2, 3.2)
-        ctrl = np.stack([ar * np.cos(a), np.sin(a)], 1) + rng.normal(0, 0.05, (n, 2))
-    elif shape == "wavy":                                  # circle with a radial wave: alternating corners
-        k = int(rng.integers(3, 5)); amp = rng.uniform(0.25, 0.4)
-        r = 1 + amp * np.sin(k * a + rng.uniform(0, 2 * np.pi))
-        ctrl = np.stack([r * np.cos(a), r * np.sin(a)], 1)
-    else:                                                  # hairpins: deep inward notches between straight arms
-        r = np.ones(n); idx = rng.choice(n, size=int(rng.integers(2, 4)), replace=False); r[idx] = rng.uniform(0.25, 0.45, len(idx))
-        ctrl = np.stack([r * np.cos(a), r * np.sin(a)], 1)
-    return tg.Genome(tg._normalise(ctrl), L)
+def polygon(name, rng):
+    u = lambda a, b: rng.uniform(a, b)
+    if name == "kidney":
+        t = np.linspace(0, 2 * np.pi, 12, endpoint=False); r = 1 - u(0.55, 0.65) * np.exp(-((t - np.pi / 2 + np.pi) % (2 * np.pi) - np.pi) ** 2 / 0.35)
+        return np.stack([u(1.2, 1.5) * r * np.cos(t), r * np.sin(t)], 1)
+    if name == "boomerang":
+        a, w = u(0.9, 1.1), u(0.8, 1.0)                  # arm length and width; the arm ends are half circles
+        tip = lambda cx, cy, ang: [[cx + 0.5 * w * np.cos(t), cy + 0.5 * w * np.sin(t)] for t in np.linspace(ang - np.pi / 2, ang + np.pi / 2, 5)]
+        return np.array([[0, -0.5]] + tip(2 * a, 1.2, 0.6)[::-1][::-1] + [[0, -0.5 + 1.4 * w]][:0] + [[0, 0.5 * w]] + tip(-2 * a, 1.2, np.pi - 0.6) + [[0, -0.5 - 0.0]][:0])
+    if name == "heart":
+        d = u(0.35, 0.6)
+        return np.array([[0, 1 - d], [0.6, 1.1], [1.2, 0.9], [1.3, 0.3], [0.7, -0.5], [0, -1.3], [-0.7, -0.5], [-1.3, 0.3], [-1.2, 0.9], [-0.6, 1.1]])
+    if name == "triangle":
+        return np.array([[0, u(1.4, 1.9)], [u(1.1, 1.5), -1], [-u(1.1, 1.5), -1]])
+    if name == "dog-bone":
+        L, wst, R = u(1.6, 2.2), u(0.15, 0.25), u(0.8, 1.0)
+        right = [[L + R * np.cos(t), R * np.sin(t)] for t in np.linspace(-2.2, 2.2, 7)]
+        left = [[-L + R * np.cos(t), R * np.sin(t)] for t in np.linspace(np.pi - 2.2, np.pi + 2.2, 7)]
+        return np.array(right + [[0, wst]] + left + [[0, -wst]])
+    if name == "L-shape":
+        a, b = u(0.8, 1.1), u(0.8, 1.1)
+        return np.array([[0, 0], [3, 0], [3, a], [b, a], [b, 3], [0, 3]], float)
+    if name == "cross":
+        a = u(0.8, 1.1)
+        return np.array([[a, 3], [2 * a, 3], [2 * a, 2 * a], [3, 2 * a], [3, a], [2 * a, a], [2 * a, 0], [a, 0], [a, a], [0, a], [0, 2 * a], [a, 2 * a]], float)
+    if name == "T-shape":
+        a, b = u(0.7, 0.9), u(0.6, 0.8)
+        return np.array([[0, 3], [5, 3], [5, 3 - a], [2.5 + b / 2, 3 - a], [2.5 + b / 2, 0], [2.5 - b / 2, 0], [2.5 - b / 2, 3 - a], [0, 3 - a]], float)
+    raise ValueError(name)
+
+
+def rounded(poly, c, per_edge=4):
+    """cut every corner at the fraction c of its edges and put extra points along the straights"""
+    n = len(poly); pts = []
+    for k in range(n):
+        p0, p1, p2 = poly[k - 1], poly[k], poly[(k + 1) % n]
+        a, b = p1 + c * (p0 - p1), p1 + c * (p2 - p1)
+        pts += [a, 0.25 * a + 0.5 * p1 + 0.25 * b, b]
+        for f in np.linspace(0, 1, per_edge + 2)[1:-1]:
+            pts.append(b + f * ((p2 + c * (p1 - p2)) - b))
+    return np.array(pts)
 
 
 def make(seed, style):
-    name, L, w, r_min, nr, shape, mk, xk, st = style
+    name, L, w, c0, _ = style
     rng = np.random.default_rng(seed)
-    for _ in range(40000):
-        g = genome(rng, L, int(rng.integers(nr[0], nr[1] + 1)), shape); g.width = w
-        tr = tg.build(g, r_min_center=r_min)
-        if tr is None:
-            continue
-        k = np.abs(tr.kappa)
-        if mk[0] <= k.mean() <= mk[1] and xk[0] <= k.max() <= xk[1] and st[0] <= float(np.mean(k < 1.0)) <= st[1]:
+    poly = polygon(name, rng)
+    for c in np.arange(c0, 0.6, 0.01):
+        g = tg.Genome(tg._normalise(rounded(poly, c)), L); g.width = w
+        tr = tg.build(g, r_min_center=max(0.10, w / 2 + 0.005))
+        if tr is not None:
             return tr
     raise RuntimeError(f"no valid track of style '{name}' for seed {seed}")
 
