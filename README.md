@@ -66,6 +66,8 @@ The first filter that helps all Stage 3 actors (mean 28.0 → 35.5 laps). Data: 
 
 **16. Shielded fine-tuning (run F) vs. control (run C).** Both continue run A for 1,500 episodes. Without a filter: F 20/48 (14 track departures), C 28/48 — the shield did not make the agent better on its own. With filter 4: F **38/48** (5 collisions), C 28/48. Data: `data/stage3_runF_runC/`.
 
+**17. Filter 6 — predictive safety filter (no training), first actor.** Filter 5 + a backup check: the action is rolled out a few steps ahead and must leave a safe way to stop, with the opponents predicted along the road. Horizon and opponent prediction chosen on V1/V2, one test on H1–H6. Stage 3 run A, seed 0: **37/48** (no filter 31, filter 5 34), collisions 16 → 9, opponent-free 48/48. On validation it was weaker than filter 5 (44 vs 49/64) and laps take 21–41 % longer. The other six actors are running. Data: `data/filter6/`.
+
 ### Track names used in the thesis
 
 The thesis names every track by its role; the code and the run folders keep the original file names.
@@ -115,7 +117,7 @@ Live training dashboard:
 | ![Stage 3 both seeds](assets/figures/fig_s3_seeds.png) Stage 3, both seeds, all versions | ![Stage 3 grid](assets/figures/fig_s3_grid.png) Every Stage 3 test drive in six versions (seed 0) |
 | ![Before/after](assets/figures/fig_s3_beforeafter.png) Same drive before and after Stage 3 training | ![Shielded training](assets/figures/fig_shieldtrain.png) Shielded training in Stages 2 and 3 |
 
-| ![Filter 5](assets/figures/fig_f5.png) Filter 5 on all actors | |
+| ![Filter 5](assets/figures/fig_f5.png) Filter 5 on all actors | ![Filter 6](assets/figures/fig_f6.png) Filter 6, first actor |
 
 All figures of the thesis that were produced by this project are in [`assets/figures/`](assets/figures/) (training curves, collisions and violations per run, map catalogue, picture series).
 

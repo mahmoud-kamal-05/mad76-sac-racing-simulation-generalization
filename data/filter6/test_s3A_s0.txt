@@ -1,0 +1,31 @@
+===== filter 6, actor runs/gen3_A_s0/actor_bestval.pt, 3 opponent(s), horizon 4, lanes all, v_pass 0.15
+(excerpt; the full file follows with f6_results.zip)
+----- TEST no filter
+map       L [m]  laps done  collisions  left track  rear out  lap frac  lap time
+map3      15.55       7/8         1/8         0/8       2/8       88 %    37.7 s
+map5      20.69       6/8         2/8         0/8       0/8       77 %    48.1 s
+map7       5.30       5/8         2/8         1/8       2/8       77 %    14.2 s
+x6        14.37       6/8         2/8         0/8       0/8       78 %    33.6 s
+z1         3.00       2/8         6/8         0/8       0/8       67 %     6.8 s
+z8         4.00       5/8         3/8         0/8       1/8       83 %     8.9 s
+----- TEST filter 6
+map       L [m]  laps done  collisions  left track  rear out  lap frac  lap time
+map3      15.55       5/8         3/8         0/8       2/8       69 %    47.2 s
+map5      20.69       6/8         2/8         0/8       1/8       78 %    62.8 s
+map7       5.30       7/8         1/8         0/8       0/8       92 %    17.2 s
+x6        14.37       5/8         1/8         1/8       2/8       73 %    47.4 s
+z1         3.00       7/8         1/8         0/8       0/8       97 %     9.1 s
+z8         4.00       7/8         1/8         0/8       1/8       93 %    12.4 s
+----- TEST opponent-free, filter 6
+map       L [m]  laps done  collisions  left track  rear out  lap frac  lap time
+map3      15.55       8/8         0/8         0/8       0/8      100 %    37.8 s
+map5      20.69       8/8         0/8         0/8       0/8      100 %    48.2 s
+map7       5.30       8/8         0/8         0/8       0/8      100 %    14.1 s
+x6        14.37       8/8         0/8         0/8       0/8      100 %    33.3 s
+z1         3.00       8/8         0/8         0/8       0/8      100 %     6.7 s
+z8         4.00       8/8         0/8         0/8       0/8      100 %     8.9 s
+----- DIAG filter 6
+=== filter v6, headway 0.3 s, lateral 0.055 m: laps 44/64 (68.8%) | collisions 12 | left road 3 | timeout 5 | mean lap time 45.4 s | filter braked in 22647 steps, steered in 25195 steps
+   normal drives 46 | laps 29 | collisions 10 | timeout  5 | left road  2
+   crawl  drives  6 | laps  4 | collisions  2 | timeout  0 | left road  0
+   stand  drives 12 | laps 11 | collisions  0 | timeout  0 | left road  1
