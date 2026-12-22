@@ -39,36 +39,48 @@ With the last checkpoints of three seeds, experiment B completed all drives on e
 
 **11. Track-boundary safety filters on all 23 Stage 2 actors.** Filter 3 predicts the car 0.2 s ahead (horizon 8 steps, chosen on V1/V2 for the best actor) and corrects actions that would take the rear or front axle off the road; filter 4 joins it with the throttle-and-steering filter. Over the 1,104 test drives of all 23 actors, filter 3 removed **every track departure (54 → 0)** and cut the drives with a rear-axle violation from 223 to 31; filter 4 raised the completed laps from 812 to **978 (73.6 % → 88.6 %)**, improving 21 of the 23 actors to **38–46 of 48**. The best actor (attempt 5, seed 0) stayed at 44/48 with both new filters. Data: `data/stage2_rear_filters/`.
 
-**12. Stage 3 on several tracks, three opponents (seed 0).** Run A starts from attempt 5 seed 0, run B from attempt 6 continued seed 0 (extended perception range); 4,000 episodes each (18.6 h and 19.9 h). On the 48 held-out test drives with three opponents:
+**12. Stage 3 on several tracks, three opponents (seed 0).** Run S3-Base starts from attempt 5 seed 0, run S3-Wide from attempt 6 continued seed 0 (extended perception range); 4,000 episodes each (18.6 h and 19.9 h). On the 48 held-out test drives with three opponents:
 
 | | Laps before Stage 3 | Laps after (validation-selected) | Collisions before → after | Track departures before → after | Opponent-free |
 |---|---|---|---|---|---|
-| Run A | 22/48 | **31/48** (+18.8 pp) | 26 → 16 | 0 → 1 | 48/48 |
-| Run B | 21/48 | **32/48** (+22.9 pp) | 20 → 16 | 7 → 0 | 48/48 |
+| Run S3-Base | 22/48 | **31/48** (+18.8 pp) | 26 → 16 | 0 → 1 | 48/48 |
+| Run S3-Wide | 21/48 | **32/48** (+22.9 pp) | 20 → 16 | 7 → 0 | 48/48 |
 
-The generalization survived the training (opponent-free 48/48), but the gain was not confirmed on the 64 validation-map diagnostic drives, and the throttle-based filters 1, 2 and 4 *lowered* the laps with three opponents (20–27/48), partly because drives ran out of time behind stationary cars. Seed 1 and a shielded-training run (run S: filter 2 active while learning, corrected actions penalized) are running. Data: `data/stage3_s0/`.
+The generalization survived the training (opponent-free 48/48), but the gain was not confirmed on the 64 validation-map diagnostic drives, and the throttle-based filters 1, 2 and 4 *lowered* the laps with three opponents (20–27/48), partly because drives ran out of time behind stationary cars. Seed 1 and a shielded-training run (run S3-Shield: filter 2 active while learning, corrected actions penalized) are running. Data: `data/stage3_s0/`.
 
-**13. Stage 3, second seed.** Seed 1 of runs A and B: **26/48** and **23/48** (seed 0: 31 and 32; before training: 22 and 21); opponent-free 48/48. Mean over the seeds: 28.5 and 27.5/48. With three opponents the throttle-based filters have no consistent effect (seed 0 lower, seed 1 higher, up to 33/48); their recorded drives show the car held at a standstill behind stationary or slower cars (34 drives ran out of time). Data: `data/stage3_s1/`, `data/stage3_s0_media_index/`.
+**13. Stage 3, second seed.** Seed 1 of runs S3-Base and S3-Wide: **26/48** and **23/48** (seed 0: 31 and 32; before training: 22 and 21); opponent-free 48/48. Mean over the seeds: 28.5 and 27.5/48. With three opponents the throttle-based filters have no consistent effect (seed 0 lower, seed 1 higher, up to 33/48); their recorded drives show the car held at a standstill behind stationary or slower cars (34 drives ran out of time). Data: `data/stage3_s1/`, `data/stage3_s0_media_index/`.
 
-**14. Shielded training (filter 2 active while learning, corrected steps penalized).** Did not help. Stage 2 attempt 7 (attempt 5 configuration + shield): 31 and 36/48 without a filter (attempt 5: 44, 39), 43 and 45/48 with filter 2, 46/48 with filter 4 (seed 1) — the actor learned to rely on the filter. Stage 3 run S: 18/48 (run A: 31), only 6 collisions but 19 drives out of time — it learned to hang back. A milder version (run F: small penalty, fading shield, corrected actions stored) is being compared with a control run. Data: `data/stage2_attempt7/`, `data/stage3_runS/`, `data/stage3_runF/`.
+**14. Shielded training (filter 2 active while learning, corrected steps penalized).** Did not help. Stage 2 attempt 7 (attempt 5 configuration + shield): 31 and 36/48 without a filter (attempt 5: 44, 39), 43 and 45/48 with filter 2, 46/48 with filter 4 (seed 1) — the actor learned to rely on the filter. Stage 3 run S3-Shield: 18/48 (run S3-Base: 31), only 6 collisions but 19 drives out of time — it learned to hang back. A milder version (run S3-ShieldFT: small penalty, fading shield, corrected actions stored) is being compared with a control run. Data: `data/stage2_attempt7/`, `data/stage3_runS/`, `data/stage3_runF/`.
 
 **15. Filter 5 — passing a stationary car (no training).** Filters 1 and 2 stop behind a stationary car and never steer around it (their evasive steering needs the ego car to be faster than the opponent). Filter 5 keeps moving slowly and steers around it. Passing speed chosen on V1/V2, one test on H1–H6:
 
 | Actor | No filter | Filter 5 | Collisions |
 |---|---|---|---|
-| Stage 3 run A, seed 0 | 31/48 | **34/48** | 16 → 11 |
-| Stage 3 run B, seed 0 | 32/48 | **34/48** | 16 → 11 |
-| Stage 3 run A, seed 1 | 26/48 | **37/48** | 18 → 6 |
-| Stage 3 run B, seed 1 | 23/48 | **37/48** | 21 → 9 |
+| Stage 3 run S3-Base, seed 0 | 31/48 | **34/48** | 16 → 11 |
+| Stage 3 run S3-Wide, seed 0 | 32/48 | **34/48** | 16 → 11 |
+| Stage 3 run S3-Base, seed 1 | 26/48 | **37/48** | 18 → 6 |
+| Stage 3 run S3-Wide, seed 1 | 23/48 | **37/48** | 21 → 9 |
 | Stage 2 attempt 5, seed 0 (1 opp.) | 44/48 | 44/48 | 4 → 3 |
 
 The first filter that helps all Stage 3 actors (mean 28.0 → 35.5 laps). Data: `data/filter5/`.
 
-**16. Shielded fine-tuning (run F) vs. control (run C).** Both continue run A for 1,500 episodes. Without a filter: F 20/48 (14 track departures), C 28/48 — the shield did not make the agent better on its own. With filter 4: F **38/48** (5 collisions), C 28/48. Data: `data/stage3_runF_runC/`.
+**16. Shielded fine-tuning (run S3-ShieldFT) vs. control (run S3-Control).** Both continue run S3-Base for 1,500 episodes. Without a filter: F 20/48 (14 track departures), C 28/48 — the shield did not make the agent better on its own. With filter 4: F **38/48** (5 collisions), C 28/48. Data: `data/stage3_runF_runC/`.
 
-**17. Filter 6 — predictive safety filter (no training), first actor.** Filter 5 + a backup check: the action is rolled out a few steps ahead and must leave a safe way to stop, with the opponents predicted along the road. Horizon and opponent prediction chosen on V1/V2, one test on H1–H6. Stage 3 run A, seed 0: **37/48** (no filter 31, filter 5 34), collisions 16 → 9, opponent-free 48/48. On validation it was weaker than filter 5 (44 vs 49/64) and laps take 21–41 % longer. The other six actors are running. Data: `data/filter6/`.
+**17. Filter 6 — predictive safety filter (no training), first actor.** Filter 5 + a backup check: the action is rolled out a few steps ahead and must leave a safe way to stop, with the opponents predicted along the road. Horizon and opponent prediction chosen on V1/V2, one test on H1–H6. Stage 3 run S3-Base, seed 0: **37/48** (no filter 31, filter 5 34), collisions 16 → 9, opponent-free 48/48. On validation it was weaker than filter 5 (44 vs 49/64) and laps take 21–41 % longer. The other six actors are running. Data: `data/filter6/`.
 
-**18. Final training (running): scenario training and filter-assisted learning.** Goal: fewer collisions without losing speed. Filter 7 (`shield7.py`, reduced time gap with robust prediction): filter 6 with half the time gap of the throttle rule (0.15 s) and a more robust check (opponents may brake, 0.012 m safety margin, check in every step). Runs D and E (run folders `gen3_GA_s0` and `gen3_GS_s0`) continue run A (seed 0) for 1,500 episodes with: history of 3 observations, stationary/slow car in the own lane in 30 % of the episodes, frequent lane changes and sudden braking of the opponents, short tracks twice as often, collision memory, GT Sophy-style collision penalty (small for any contact, larger when at fault) and a bonus for every opponent passed. Run D learns without a filter; run E learns with filter 7 (small correction penalty) and is selected with it. Scripts: `tools/run_chain2.sh` → `tools/run_final.sh` + `tools/run_f7.sh`. (Replaces the earlier plan `run_f6wide.sh` / `run_recipe.sh`, which was not run.)
+**18. Final training (running): scenario training and filter-assisted learning.** Goal: fewer collisions without losing speed. Filter 7 (`shield7.py`, reduced time gap with robust prediction): filter 6 with half the time gap of the throttle rule (0.15 s) and a more robust check (opponents may brake, 0.012 m safety margin, check in every step). Runs S3-Scenario and S3-ScenarioFilter (run folders `gen3_GA_s0` and `gen3_GS_s0`) continue run S3-Base (seed 0) for 1,500 episodes with: history of 3 observations, stationary/slow car in the own lane in 30 % of the episodes, frequent lane changes and sudden braking of the opponents, short tracks twice as often, collision memory, GT Sophy-style collision penalty (small for any contact, larger when at fault) and a bonus for every opponent passed. Run S3-Scenario learns without a filter; run S3-ScenarioFilter learns with filter 7 (small correction penalty) and is selected with it. Scripts: `tools/run_chain2.sh` → `tools/run_final.sh` + `tools/run_f7.sh`. (Replaces the earlier plan `run_f6wide.sh` / `run_recipe.sh`, which was not run.)
+
+### Stage 3 run names used in the thesis
+
+| Thesis name | Run folder(s) | What it is |
+|---|---|---|
+| S3-Base | `gen3_A_s0`, `gen3_A_s1` | Stage 3 from the attempt-5 actor (19 inputs) |
+| S3-Wide | `gen3_B_s0`, `gen3_B_s1` | Stage 3 from the attempt-6 actor (extended perception range) |
+| S3-Shield | `gen3_S_s0` | as S3-Base, filter 2 active while learning |
+| S3-ShieldFT | `gen3_F_s0` | shielded fine-tuning of S3-Base |
+| S3-Control | `gen3_C_s0` | the same fine-tuning without the shield (control) |
+| S3-Scenario | `gen3_GA_s0` | final training from S3-Base, no filter while learning |
+| S3-ScenarioFilter | `gen3_GS_s0` | final training from S3-Base with filter 7 while learning |
 
 ### Track names used in the thesis
 
@@ -113,7 +125,7 @@ Live training dashboard:
 
 | ![Stage 2 new filters](assets/figures/fig_s2_newfilters.png) All 23 Stage 2 actors without a filter and with filters 3 and 4 | ![Six versions](assets/figures/fig_s2_compare_grid.png) Every test drive of the best Stage 2 actor in six versions |
 | ![Stage 3 heatmap](assets/figures/fig_s3_heat.png) Stage 3 (three opponents): laps per test track before/after training and with filters | ![Stage 3 summary](assets/figures/fig_s3_summary.png) Stage 3 totals: laps, collisions, departures |
-| ![Stage 3 training](assets/figures/fig_s3_training.png) Stage 3 training curves, runs A and B | ![Stage 3 series](assets/figures/fig_s3_series.png) Stage 3 monitoring drives |
+| ![Stage 3 training](assets/figures/fig_s3_training.png) Stage 3 training curves, runs S3-Base and S3-Wide | ![Stage 3 series](assets/figures/fig_s3_series.png) Stage 3 monitoring drives |
 | ![Stage 3 collisions](assets/figures/fig_s3_colltype.png) Stage 3 collisions on the validation maps, before and after | ![All stages](assets/figures/fig_allstages.png) All stages compared on held-out tracks |
 
 | ![Stage 3 both seeds](assets/figures/fig_s3_seeds.png) Stage 3, both seeds, all versions | ![Stage 3 grid](assets/figures/fig_s3_grid.png) Every Stage 3 test drive in six versions (seed 0) |
