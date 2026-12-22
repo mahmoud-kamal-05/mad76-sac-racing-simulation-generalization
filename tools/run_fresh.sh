@@ -1,13 +1,13 @@
 #!/bin/bash
 # Final test on fresh tracks (thesis Section "Final Test on Fresh Tracks"). No training.
-# Six tracks are generated from fixed seeds (tools/make_fresh_tracks.py) right before the test; they were never
-# plotted or driven before. Every system below was fixed before; each is tested ONCE, 8 starts per track (48 drives),
+# Eight tracks of different styles are generated from fixed seeds (tools/make_fresh_tracks.py) right before the test; they were never
+# plotted or driven before. Every system below was fixed before; each is tested ONCE, 8 starts per track (64 drives),
 # exactly as on H1-H6, so the two results can be compared directly.
 # usage: nohup ./tools/run_fresh.sh > run_fresh.log 2>&1 &
 cd ~/mad76_rl && source .venv/bin/activate
 export EXTRA_MAPS=1 EXTRA_X=1 FRESH=1 TORCH_THREADS=1
-[ -f data/fresh/f6_params.mat ] || python tools/make_fresh_tracks.py
-FR="f1 f2 f3 f4 f5 f6"; R=results/fresh; mkdir -p $R
+[ -f data/fresh/f8_params.mat ] || python tools/make_fresh_tracks.py
+FR="f1 f2 f3 f4 f5 f6 f7 f8"; R=results/fresh; mkdir -p $R
 F2="--headway 0.3 --lat 0.055 --version 2 --t-act 0.8 --clear 0.09"
 F5="--headway 0.3 --lat 0.055 --version 5 --t-act 0.8 --clear 0.09 --v-pass $(grep 'chosen v_pass' results/f5/sel_s3A_s0.txt | awk '{print $3}')"
 F6=$(cat results/f6/setting_s3A_s0.txt); F7=$(cat results/f7/setting_s3A_s0.txt)
