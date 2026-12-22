@@ -9,9 +9,10 @@ TEST="map3 map5 map7 x6 z1 z8"; R=results/f6w; mkdir -p $R
 declare -A ACT=( [s3A_s0]="runs/gen3_A_s0/actor_bestval.pt 3" [s3B_s0]="runs/gen3_B_s0/actor_bestval.pt 3" [s3A_s1]="runs/gen3_A_s1/actor_bestval.pt 3"
                  [s3B_s1]="runs/gen3_B_s1/actor_bestval.pt 3" [s3F_s0]="runs/gen3_F_s0/actor_bestval.pt 3" [s2_att5_s0]="runs/gen2_v5/actor_bestval.pt 1"
                  [s2_att5_s1]="runs/gen2_v5_s1/actor_bestval.pt 1" )
-for T in s3A_s0 s3B_s0 s3A_s1 s3B_s1 s3F_s0 s2_att5_s0 s2_att5_s1; do
-  set -- ${ACT[$T]}; A=$1; N=$2; F=results/f6/setting_$T.txt
-  [ -f "$A" ] && [ -f "$F" ] || { echo "$(date) SKIP $T"; continue; }
+one () {
+  T=$1; set -- ${ACT[$T]}; A=$1; N=$2; F=results/f6/setting_$T.txt
+  [ -f "$A" ] && [ -f "$F" ] || { echo "$(date) SKIP $T"; return; }
+  grep -q "^----- DIAG" $R/test_$T.txt 2>/dev/null && [ -s $R/diag_$T.csv ] && { echo "$(date) $T already done"; return; }
   S="$(cat $F) --sense-wide"
   {
     echo "===== filter 6 with a wider view, actor $A, $N opponent(s): $S"
@@ -20,7 +21,11 @@ for T in s3A_s0 s3B_s0 s3A_s1 s3B_s1 s3F_s0 s2_att5_s0 s2_att5_s1; do
     echo "----- DIAG filter 6 wide";               python diag_g2.py --actor $A --n-opp $N $S --csv $R/diag_$T.csv
   } > $R/test_$T.txt 2>&1
   echo "$(date) FILTER 6 WIDE $T DONE"
-done
+}
+# up to 4 actors at the same time (one thread each)
+slot () { while [ $(jobs -rp | wc -l) -ge 4 ]; do sleep 60; done; }
+for T in s3A_s0 s3B_s0 s3A_s1 s3B_s1 s3F_s0 s2_att5_s0 s2_att5_s1; do slot; one $T & done
+wait
 rm -f f6w_results.zip; zip -qr f6w_results.zip $R
 echo "$(date) RESULTS F6W PACKED"
 renice -n 15 $$ > /dev/null

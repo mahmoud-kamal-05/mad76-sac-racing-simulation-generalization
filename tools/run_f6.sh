@@ -13,6 +13,7 @@ F6="--headway 0.3 --lat 0.055 --version 6 --t-act 0.8 --clear 0.09 --backup 12"
 vp_of () { f=results/f5/sel_$1.txt; if [ -f $f ]; then grep "chosen v_pass" $f | awk '{print $3}'; else echo 0.15; fi; }
 run_one () {   # $1 actor, $2 opponents, $3 tag
   [ -f "$1" ] || { echo "$(date) SKIP $3 (no $1)"; return; }
+  [ -f $R/setting_$3.txt ] && { echo "$(date) $3 already done"; return; }
   VP=$(vp_of $3); V=$R/sel_$3.txt; : > $V
   for C in 41 42 81 82; do
     H=${C:0:1}; L=own; [ "${C:1:1}" = 2 ] && L=all
@@ -31,13 +32,16 @@ run_one () {   # $1 actor, $2 opponents, $3 tag
   echo "$S" > $R/setting_$3.txt
   echo "$(date) FILTER 6 $3 DONE (horizon $HB, lanes $LB, v_pass $VP)"
 }
-run_one runs/gen3_A_s0/actor_bestval.pt 3 s3A_s0
-run_one runs/gen3_B_s0/actor_bestval.pt 3 s3B_s0
-run_one runs/gen3_A_s1/actor_bestval.pt 3 s3A_s1
-run_one runs/gen3_B_s1/actor_bestval.pt 3 s3B_s1
-run_one runs/gen3_F_s0/actor_bestval.pt 3 s3F_s0
-run_one runs/gen2_v5/actor_bestval.pt 1 s2_att5_s0
-run_one runs/gen2_v5_s1/actor_bestval.pt 1 s2_att5_s1
+# up to 4 actors at the same time (one thread each); an actor whose setting file exists is already done and skipped
+slot () { while [ $(jobs -rp | wc -l) -ge 4 ]; do sleep 60; done; }
+slot; run_one runs/gen3_A_s0/actor_bestval.pt 3 s3A_s0 &
+slot; run_one runs/gen3_B_s0/actor_bestval.pt 3 s3B_s0 &
+slot; run_one runs/gen3_A_s1/actor_bestval.pt 3 s3A_s1 &
+slot; run_one runs/gen3_B_s1/actor_bestval.pt 3 s3B_s1 &
+slot; run_one runs/gen3_F_s0/actor_bestval.pt 3 s3F_s0 &
+slot; run_one runs/gen2_v5/actor_bestval.pt 1 s2_att5_s0 &
+slot; run_one runs/gen2_v5_s1/actor_bestval.pt 1 s2_att5_s1 &
+wait
 rm -f f6_results.zip; zip -qr f6_results.zip $R
 echo "$(date) RESULTS F6 PACKED"
 renice -n 15 $$ > /dev/null
