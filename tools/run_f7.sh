@@ -47,15 +47,15 @@ wait
 rm -f f7_results.zip; zip -qr f7_results.zip $R
 echo "$(date) RESULTS F7 PACKED"
 renice -n 15 $$ > /dev/null
-for T in s3A_s0 s3B_s0; do
-  RUN=${T:2:1}; A=runs/gen3_${RUN}_s0/actor_bestval.pt
+for T in s3A_s0 s3B_s0 s3A_s1 s3B_s1; do
+  RUN=${T:2:1}; SD=${T:5:1}; A=runs/gen3_${RUN}_s${SD}/actor_bestval.pt
   python record_drives.py --actor $A --set test --n-opp 3 $(cat $R/setting_$T.txt)
 done
-python render_drives.py "media/drives/gen3_*_s0_actor_bestval/test/3opp_filter7_*"
-for RUN in A B; do
-  B=media/drives/gen3_${RUN}_s0_actor_bestval/test
+python render_drives.py "media/drives/gen3_*_actor_bestval/test/3opp_filter7_*"
+for RS in A_s0 B_s0 A_s1 B_s1; do
+  B=media/drives/gen3_${RS}_actor_bestval/test
   F6S=$(basename $(ls -d $B/3opp_filter6_* | grep -v _wide | head -1)); F7S=$(basename $(ls -d $B/3opp_filter7_* | head -1))
-  python tools/compare_videos.py --base $B --sets 3opp_nofilter $F6S $F7S --out media/compare_f7/gen3_${RUN}_s0_actor_bestval
+  python tools/compare_videos.py --base $B --sets 3opp_nofilter $F6S $F7S --out media/compare_f7/gen3_${RS}_actor_bestval
 done
-rm -f f7_media.zip; zip -qr f7_media.zip media/drives/gen3_*_s0_actor_bestval/test/3opp_filter7_*/index.csv media/drives/gen3_*_s0_actor_bestval/test/3opp_filter7_*/*_end.png media/compare_f7/*/index.csv
+rm -f f7_media.zip; zip -qr f7_media.zip media/drives/gen3_*_actor_bestval/test/3opp_filter7_*/index.csv media/drives/gen3_*_actor_bestval/test/3opp_filter7_*/*_end.png media/compare_f7/*/index.csv
 echo "$(date) ALL F7 DONE"

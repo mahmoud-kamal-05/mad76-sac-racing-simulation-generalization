@@ -11,6 +11,7 @@ from shield import Shield
 
 SETS = {"val": (["newmap", "x5"], 32, 40000),                                   # collision diagnostic
         "test": (["map3", "map5", "map7", "x6", "z1", "z8"], 8, 20000),          # held-out test (eval_gen2.py)
+        "fresh": (["f1", "f2", "f3", "f4", "f5", "f6", "f7", "f8"], 8, 20000),  # final test on fresh tracks (needs FRESH=1)
         "train": (["map2", "map4", "map6", "map8"], 8, 20000)}                   # training maps (eval_gen2.py)
 ap = argparse.ArgumentParser()
 ap.add_argument("--actor", default="runs/gen2_v4/actor_bestval.pt")

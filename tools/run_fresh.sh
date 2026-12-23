@@ -41,3 +41,18 @@ slot; one gen gen & slot; one stage2 s2 & slot; one stage3 s3 & slot; one final 
 wait
 rm -f fresh_results.zip; zip -qr fresh_results.zip $R data/fresh
 echo "$(date) RESULTS FRESH PACKED"
+# videos and end pictures of every drive on the fresh tracks, for the main systems
+renice -n 15 $$ > /dev/null
+python record_drives.py --actor runs/gen_B/actor_last.pt --set fresh --no-opp
+python record_drives.py --actor runs/gen2_v5/actor_bestval.pt --set fresh --n-opp 1
+A=runs/gen3_A_s0/actor_bestval.pt
+python record_drives.py --actor $A --set fresh --n-opp 3
+python record_drives.py --actor $A --set fresh --n-opp 3 $F6
+python record_drives.py --actor $A --set fresh --n-opp 3 $F7
+for RUN in GA GS; do
+  python record_drives.py --actor runs/gen3_${RUN}_s0/actor_bestval.pt --set fresh --n-opp 3
+  python record_drives.py --actor runs/gen3_${RUN}_s0/actor_bestval.pt --set fresh --n-opp 3 $F7
+done
+python render_drives.py "media/drives/*/fresh/*"
+rm -f fresh_media.zip; zip -qr fresh_media.zip media/drives/*/fresh/*/index.csv media/drives/*/fresh/*/*_end.png
+echo "$(date) ALL FRESH DONE"
