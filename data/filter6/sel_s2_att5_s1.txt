@@ -1,0 +1,5 @@
+41 === filter v6, headway 0.3 s, lateral 0.055 m: laps 51/64 (79.7%) | collisions 3 | left road 1 | timeout 9 | mean lap time 32.8 s | filter braked in 6245 steps, steered in 7206 steps
+42 === filter v6, headway 0.3 s, lateral 0.055 m: laps 47/64 (73.4%) | collisions 3 | left road 0 | timeout 14 | mean lap time 33.7 s | filter braked in 5636 steps, steered in 6439 steps
+81 === filter v6, headway 0.3 s, lateral 0.055 m: laps 46/64 (71.9%) | collisions 3 | left road 1 | timeout 14 | mean lap time 36.6 s | filter braked in 6727 steps, steered in 8010 steps
+82 === filter v6, headway 0.3 s, lateral 0.055 m: laps 45/64 (70.3%) | collisions 2 | left road 2 | timeout 15 | mean lap time 36.3 s | filter braked in 5372 steps, steered in 6493 steps
+chosen horizon 4 lanes own v_pass 0.15

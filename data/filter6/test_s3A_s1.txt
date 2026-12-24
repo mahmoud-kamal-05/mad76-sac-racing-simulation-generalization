@@ -1,0 +1,65 @@
+===== filter 6, actor runs/gen3_A_s1/actor_bestval.pt, 3 opponent(s), horizon 8, lanes all, v_pass 0.20
+----- TEST no filter
+safety filter: off
+actor runs/gen3_A_s1/actor_bestval.pt | s5 OFF | kappa_ref 23.9 | 8 starts per map | opponents 3
+
+map       L [m]  laps done  collisions  left track  rear out  lap frac  lap time
+map3      15.55       4/8         4/8         0/8       3/8       69 %    38.2 s
+map5      20.69       4/8         4/8         0/8       1/8       57 %    50.1 s
+map7       5.30       2/8         3/8         3/8       4/8       63 %    13.8 s
+x6        14.37       5/8         2/8         1/8       1/8       70 %    34.8 s
+z1         3.00       5/8         3/8         0/8       0/8       79 %     7.4 s
+z8         4.00       6/8         2/8         0/8       0/8       85 %     9.7 s
+
+mean lap fraction over these 6 maps: 71 %
+----- TEST filter 6
+safety filter: on (version 6), headway 0.3 s, lateral 0.055 m, t_act 0.8 s, clear 0.09 m, v_pass 0.2 m/s, horizon 8 + backup 12 steps, opponent lanes all
+actor runs/gen3_A_s1/actor_bestval.pt | s5 OFF | kappa_ref 23.9 | 8 starts per map | opponents 3
+
+map       L [m]  laps done  collisions  left track  rear out  lap frac  lap time
+map3      15.55       8/8         0/8         0/8       1/8      100 %    48.4 s
+map5      20.69       7/8         0/8         1/8       2/8       92 %    63.1 s
+map7       5.30       6/8         2/8         0/8       0/8       90 %    16.8 s
+x6        14.37       6/8         2/8         0/8       0/8       79 %    45.1 s
+z1         3.00       7/8         1/8         0/8       1/8       98 %     9.2 s
+z8         4.00       6/8         2/8         0/8       0/8       91 %    12.2 s
+
+mean lap fraction over these 6 maps: 92 %
+----- TEST opponent-free, filter 6
+safety filter: on (version 6), headway 0.3 s, lateral 0.055 m, t_act 0.8 s, clear 0.09 m, v_pass 0.2 m/s, horizon 8 + backup 12 steps, opponent lanes all
+actor runs/gen3_A_s1/actor_bestval.pt | s5 OFF | kappa_ref 23.9 | 8 starts per map | opponents 0
+
+map       L [m]  laps done  collisions  left track  rear out  lap frac  lap time
+map3      15.55       8/8         0/8         0/8       0/8      100 %    38.5 s
+map5      20.69       8/8         0/8         0/8       0/8      100 %    50.2 s
+map7       5.30       8/8         0/8         0/8       0/8      100 %    14.1 s
+x6        14.37       8/8         0/8         0/8       0/8      100 %    34.7 s
+z1         3.00       8/8         0/8         0/8       0/8      100 %     7.6 s
+z8         4.00       8/8         0/8         0/8       0/8      100 %     9.7 s
+
+mean lap fraction over these 6 maps: 100 %
+----- DIAG filter 6
+actor runs/gen3_A_s1/actor_bestval.pt | maps ['newmap', 'x5'] | 32 drives per map | sensing range 0.3 m
+
+=== filter v6, headway 0.3 s, lateral 0.055 m: laps 48/64 (75.0%) | collisions 14 | left road 2 | timeout 0 | mean lap time 45.1 s | filter braked in 20102 steps, steered in 21850 steps
+   normal drives 47 | laps 34 | collisions 12 | timeout  0 | left road  1
+   crawl  drives  6 | laps  4 | collisions  2 | timeout  0 | left road  0
+   stand  drives 11 | laps 10 | collisions  0 | timeout  0 | left road  1
+
+collision details (gap_ds = distance along the track at contact, lat = lateral offset opp - ego, t_seen_to_hit = seconds from entering the 0.30 m range to contact, min_throttle_1s = lowest throttle action in the last second)
+   headway        map      start       mode  opp_v_ref     gap_ds        lat      ego_v      opp_v opp_lane_change t_seen_to_hit min_throttle_1s   lap_frac
+       0.3     newmap         17     normal      0.321      0.047     -0.028      0.215      0.305          0       49.7       -1.0       0.78
+       0.3     newmap         31     normal      0.189      0.051     -0.017      0.197      0.196          0      24.75       -1.0       0.43
+       0.3         x5          0     normal      0.186      0.018       0.05      0.248      0.095          1       11.4       -1.0       0.58
+       0.3         x5          3     normal      0.215      0.013      0.051      0.184      0.239          1      10.88       -1.0       0.64
+       0.3         x5          4      crawl      0.064      0.051      0.027      0.076      0.043          0        4.6       -1.0       0.19
+       0.3         x5         10     normal      0.243      0.041     -0.037      0.166      0.248          0       4.45       -1.0       0.36
+       0.3         x5         12      crawl      0.114      0.045      0.022      0.086      0.056          0      11.45       -1.0       0.45
+       0.3         x5         15     normal      0.228      0.045      0.036      0.211      0.211          0       13.2       -1.0       0.84
+       0.3         x5         16     normal      0.153      0.042      0.042      0.123      0.207          0         -1       -1.0       0.34
+       0.3         x5         19     normal        0.2      0.041     -0.034       0.15      0.203          0      12.25       -1.0       0.58
+       0.3         x5         21     normal      0.243      0.017      0.051      0.112      0.376          1      20.95       -1.0       0.81
+       0.3         x5         22     normal      0.219      0.023      0.049      0.156      0.186          0         -1       -1.0       0.44
+       0.3         x5         26     normal      0.201       0.05     -0.021      0.137      0.281          0       4.55       -1.0       0.27
+       0.3         x5         31     normal      0.266      0.074      0.049       0.12      0.365          1      10.12       -1.0       0.76
+saved results/f6/diag_s3A_s1.csv

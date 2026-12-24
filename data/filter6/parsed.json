@@ -1,0 +1,1842 @@
+{
+ "f6": {
+  "s2_att5_s0": {
+   "TEST no filter": {
+    "map3": {
+     "laps": 7,
+     "coll": 1,
+     "left": 0,
+     "rear": 1,
+     "frac": 89,
+     "t": 33.9
+    },
+    "map5": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 1,
+     "frac": 100,
+     "t": 44.1
+    },
+    "map7": {
+     "laps": 7,
+     "coll": 1,
+     "left": 0,
+     "rear": 2,
+     "frac": 89,
+     "t": 13.2
+    },
+    "x6": {
+     "laps": 7,
+     "coll": 1,
+     "left": 0,
+     "rear": 1,
+     "frac": 89,
+     "t": 31.4
+    },
+    "z1": {
+     "laps": 7,
+     "coll": 1,
+     "left": 0,
+     "rear": 0,
+     "frac": 95,
+     "t": 6.6
+    },
+    "z8": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 0,
+     "frac": 100,
+     "t": 8.4
+    }
+   },
+   "TEST filter 6": {
+    "map3": {
+     "laps": 6,
+     "coll": 2,
+     "left": 0,
+     "rear": 1,
+     "frac": 85,
+     "t": 41.3
+    },
+    "map5": {
+     "laps": 6,
+     "coll": 2,
+     "left": 0,
+     "rear": 3,
+     "frac": 82,
+     "t": 51.7
+    },
+    "map7": {
+     "laps": 5,
+     "coll": 3,
+     "left": 0,
+     "rear": 0,
+     "frac": 79,
+     "t": 17.1
+    },
+    "x6": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 0,
+     "frac": 100,
+     "t": 37.1
+    },
+    "z1": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 0,
+     "frac": 100,
+     "t": 9.0
+    },
+    "z8": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 2,
+     "frac": 100,
+     "t": 11.2
+    }
+   },
+   "TEST opponent-free, filter 6": {
+    "map3": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 1,
+     "frac": 100,
+     "t": 35.4
+    },
+    "map5": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 0,
+     "frac": 100,
+     "t": 46.0
+    },
+    "map7": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 0,
+     "frac": 100,
+     "t": 13.1
+    },
+    "x6": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 0,
+     "frac": 100,
+     "t": 32.2
+    },
+    "z1": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 0,
+     "frac": 100,
+     "t": 6.7
+    },
+    "z8": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 0,
+     "frac": 100,
+     "t": 8.7
+    }
+   },
+   "DIAG filter 6": {}
+  },
+  "s2_att5_s1": {
+   "TEST no filter": {
+    "map3": {
+     "laps": 7,
+     "coll": 1,
+     "left": 0,
+     "rear": 4,
+     "frac": 88,
+     "t": 36.7
+    },
+    "map5": {
+     "laps": 7,
+     "coll": 1,
+     "left": 0,
+     "rear": 5,
+     "frac": 91,
+     "t": 47.0
+    },
+    "map7": {
+     "laps": 7,
+     "coll": 1,
+     "left": 0,
+     "rear": 2,
+     "frac": 92,
+     "t": 15.2
+    },
+    "x6": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 0,
+     "frac": 100,
+     "t": 34.1
+    },
+    "z1": {
+     "laps": 4,
+     "coll": 4,
+     "left": 0,
+     "rear": 0,
+     "frac": 71,
+     "t": 6.7
+    },
+    "z8": {
+     "laps": 6,
+     "coll": 2,
+     "left": 0,
+     "rear": 1,
+     "frac": 84,
+     "t": 8.7
+    }
+   },
+   "TEST filter 6": {
+    "map3": {
+     "laps": 6,
+     "coll": 1,
+     "left": 0,
+     "rear": 0,
+     "frac": 78,
+     "t": 41.4
+    },
+    "map5": {
+     "laps": 5,
+     "coll": 1,
+     "left": 0,
+     "rear": 0,
+     "frac": 78,
+     "t": 48.4
+    },
+    "map7": {
+     "laps": 7,
+     "coll": 1,
+     "left": 0,
+     "rear": 0,
+     "frac": 91,
+     "t": 18.2
+    },
+    "x6": {
+     "laps": 5,
+     "coll": 1,
+     "left": 0,
+     "rear": 0,
+     "frac": 70,
+     "t": 36.7
+    },
+    "z1": {
+     "laps": 6,
+     "coll": 2,
+     "left": 0,
+     "rear": 0,
+     "frac": 94,
+     "t": 8.1
+    },
+    "z8": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 0,
+     "frac": 100,
+     "t": 10.3
+    }
+   },
+   "TEST opponent-free, filter 6": {
+    "map3": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 0,
+     "frac": 100,
+     "t": 36.7
+    },
+    "map5": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 0,
+     "frac": 100,
+     "t": 47.2
+    },
+    "map7": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 0,
+     "frac": 100,
+     "t": 14.2
+    },
+    "x6": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 0,
+     "frac": 100,
+     "t": 33.8
+    },
+    "z1": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 0,
+     "frac": 100,
+     "t": 6.5
+    },
+    "z8": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 0,
+     "frac": 100,
+     "t": 8.5
+    }
+   },
+   "DIAG filter 6": {}
+  },
+  "s3A_s0": {
+   "TEST no filter": {
+    "map3": {
+     "laps": 7,
+     "coll": 1,
+     "left": 0,
+     "rear": 2,
+     "frac": 88,
+     "t": 37.7
+    },
+    "map5": {
+     "laps": 6,
+     "coll": 2,
+     "left": 0,
+     "rear": 0,
+     "frac": 77,
+     "t": 48.1
+    },
+    "map7": {
+     "laps": 5,
+     "coll": 2,
+     "left": 1,
+     "rear": 2,
+     "frac": 77,
+     "t": 14.2
+    },
+    "x6": {
+     "laps": 6,
+     "coll": 2,
+     "left": 0,
+     "rear": 0,
+     "frac": 78,
+     "t": 33.6
+    },
+    "z1": {
+     "laps": 2,
+     "coll": 6,
+     "left": 0,
+     "rear": 0,
+     "frac": 67,
+     "t": 6.8
+    },
+    "z8": {
+     "laps": 5,
+     "coll": 3,
+     "left": 0,
+     "rear": 1,
+     "frac": 83,
+     "t": 8.9
+    }
+   },
+   "TEST filter 6": {
+    "map3": {
+     "laps": 5,
+     "coll": 3,
+     "left": 0,
+     "rear": 2,
+     "frac": 69,
+     "t": 47.2
+    },
+    "map5": {
+     "laps": 6,
+     "coll": 2,
+     "left": 0,
+     "rear": 1,
+     "frac": 78,
+     "t": 62.8
+    },
+    "map7": {
+     "laps": 7,
+     "coll": 1,
+     "left": 0,
+     "rear": 0,
+     "frac": 92,
+     "t": 17.2
+    },
+    "x6": {
+     "laps": 5,
+     "coll": 1,
+     "left": 1,
+     "rear": 2,
+     "frac": 73,
+     "t": 47.4
+    },
+    "z1": {
+     "laps": 7,
+     "coll": 1,
+     "left": 0,
+     "rear": 0,
+     "frac": 97,
+     "t": 9.1
+    },
+    "z8": {
+     "laps": 7,
+     "coll": 1,
+     "left": 0,
+     "rear": 1,
+     "frac": 93,
+     "t": 12.4
+    }
+   },
+   "TEST opponent-free, filter 6": {
+    "map3": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 0,
+     "frac": 100,
+     "t": 37.8
+    },
+    "map5": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 0,
+     "frac": 100,
+     "t": 48.2
+    },
+    "map7": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 0,
+     "frac": 100,
+     "t": 14.1
+    },
+    "x6": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 0,
+     "frac": 100,
+     "t": 33.3
+    },
+    "z1": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 0,
+     "frac": 100,
+     "t": 6.7
+    },
+    "z8": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 0,
+     "frac": 100,
+     "t": 8.9
+    }
+   },
+   "DIAG filter 6": {}
+  },
+  "s3A_s1": {
+   "TEST no filter": {
+    "map3": {
+     "laps": 4,
+     "coll": 4,
+     "left": 0,
+     "rear": 3,
+     "frac": 69,
+     "t": 38.2
+    },
+    "map5": {
+     "laps": 4,
+     "coll": 4,
+     "left": 0,
+     "rear": 1,
+     "frac": 57,
+     "t": 50.1
+    },
+    "map7": {
+     "laps": 2,
+     "coll": 3,
+     "left": 3,
+     "rear": 4,
+     "frac": 63,
+     "t": 13.8
+    },
+    "x6": {
+     "laps": 5,
+     "coll": 2,
+     "left": 1,
+     "rear": 1,
+     "frac": 70,
+     "t": 34.8
+    },
+    "z1": {
+     "laps": 5,
+     "coll": 3,
+     "left": 0,
+     "rear": 0,
+     "frac": 79,
+     "t": 7.4
+    },
+    "z8": {
+     "laps": 6,
+     "coll": 2,
+     "left": 0,
+     "rear": 0,
+     "frac": 85,
+     "t": 9.7
+    }
+   },
+   "TEST filter 6": {
+    "map3": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 1,
+     "frac": 100,
+     "t": 48.4
+    },
+    "map5": {
+     "laps": 7,
+     "coll": 0,
+     "left": 1,
+     "rear": 2,
+     "frac": 92,
+     "t": 63.1
+    },
+    "map7": {
+     "laps": 6,
+     "coll": 2,
+     "left": 0,
+     "rear": 0,
+     "frac": 90,
+     "t": 16.8
+    },
+    "x6": {
+     "laps": 6,
+     "coll": 2,
+     "left": 0,
+     "rear": 0,
+     "frac": 79,
+     "t": 45.1
+    },
+    "z1": {
+     "laps": 7,
+     "coll": 1,
+     "left": 0,
+     "rear": 1,
+     "frac": 98,
+     "t": 9.2
+    },
+    "z8": {
+     "laps": 6,
+     "coll": 2,
+     "left": 0,
+     "rear": 0,
+     "frac": 91,
+     "t": 12.2
+    }
+   },
+   "TEST opponent-free, filter 6": {
+    "map3": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 0,
+     "frac": 100,
+     "t": 38.5
+    },
+    "map5": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 0,
+     "frac": 100,
+     "t": 50.2
+    },
+    "map7": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 0,
+     "frac": 100,
+     "t": 14.1
+    },
+    "x6": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 0,
+     "frac": 100,
+     "t": 34.7
+    },
+    "z1": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 0,
+     "frac": 100,
+     "t": 7.6
+    },
+    "z8": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 0,
+     "frac": 100,
+     "t": 9.7
+    }
+   },
+   "DIAG filter 6": {}
+  },
+  "s3B_s0": {
+   "TEST no filter": {
+    "map3": {
+     "laps": 7,
+     "coll": 1,
+     "left": 0,
+     "rear": 1,
+     "frac": 90,
+     "t": 35.9
+    },
+    "map5": {
+     "laps": 5,
+     "coll": 3,
+     "left": 0,
+     "rear": 0,
+     "frac": 66,
+     "t": 46.0
+    },
+    "map7": {
+     "laps": 6,
+     "coll": 2,
+     "left": 0,
+     "rear": 1,
+     "frac": 87,
+     "t": 14.3
+    },
+    "x6": {
+     "laps": 5,
+     "coll": 3,
+     "left": 0,
+     "rear": 2,
+     "frac": 72,
+     "t": 33.1
+    },
+    "z1": {
+     "laps": 3,
+     "coll": 5,
+     "left": 0,
+     "rear": 0,
+     "frac": 68,
+     "t": 6.9
+    },
+    "z8": {
+     "laps": 6,
+     "coll": 2,
+     "left": 0,
+     "rear": 0,
+     "frac": 89,
+     "t": 9.1
+    }
+   },
+   "TEST filter 6": {
+    "map3": {
+     "laps": 6,
+     "coll": 2,
+     "left": 0,
+     "rear": 1,
+     "frac": 83,
+     "t": 49.3
+    },
+    "map5": {
+     "laps": 7,
+     "coll": 0,
+     "left": 0,
+     "rear": 1,
+     "frac": 93,
+     "t": 63.8
+    },
+    "map7": {
+     "laps": 5,
+     "coll": 3,
+     "left": 0,
+     "rear": 1,
+     "frac": 83,
+     "t": 18.4
+    },
+    "x6": {
+     "laps": 4,
+     "coll": 3,
+     "left": 0,
+     "rear": 1,
+     "frac": 63,
+     "t": 49.9
+    },
+    "z1": {
+     "laps": 5,
+     "coll": 2,
+     "left": 0,
+     "rear": 0,
+     "frac": 87,
+     "t": 9.5
+    },
+    "z8": {
+     "laps": 6,
+     "coll": 2,
+     "left": 0,
+     "rear": 0,
+     "frac": 89,
+     "t": 13.0
+    }
+   },
+   "TEST opponent-free, filter 6": {
+    "map3": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 1,
+     "frac": 100,
+     "t": 36.1
+    },
+    "map5": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 0,
+     "frac": 100,
+     "t": 46.2
+    },
+    "map7": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 0,
+     "frac": 100,
+     "t": 13.6
+    },
+    "x6": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 0,
+     "frac": 100,
+     "t": 32.1
+    },
+    "z1": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 0,
+     "frac": 100,
+     "t": 6.6
+    },
+    "z8": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 0,
+     "frac": 100,
+     "t": 8.6
+    }
+   },
+   "DIAG filter 6": {}
+  },
+  "s3B_s1": {
+   "TEST no filter": {
+    "map3": {
+     "laps": 3,
+     "coll": 4,
+     "left": 1,
+     "rear": 1,
+     "frac": 53,
+     "t": 36.4
+    },
+    "map5": {
+     "laps": 4,
+     "coll": 4,
+     "left": 0,
+     "rear": 2,
+     "frac": 61,
+     "t": 47.1
+    },
+    "map7": {
+     "laps": 5,
+     "coll": 2,
+     "left": 1,
+     "rear": 3,
+     "frac": 86,
+     "t": 15.4
+    },
+    "x6": {
+     "laps": 3,
+     "coll": 3,
+     "left": 2,
+     "rear": 4,
+     "frac": 52,
+     "t": 35.1
+    },
+    "z1": {
+     "laps": 4,
+     "coll": 4,
+     "left": 0,
+     "rear": 0,
+     "frac": 80,
+     "t": 7.4
+    },
+    "z8": {
+     "laps": 4,
+     "coll": 4,
+     "left": 0,
+     "rear": 0,
+     "frac": 74,
+     "t": 9.6
+    }
+   },
+   "TEST filter 6": {
+    "map3": {
+     "laps": 7,
+     "coll": 1,
+     "left": 0,
+     "rear": 0,
+     "frac": 91,
+     "t": 48.3
+    },
+    "map5": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 0,
+     "frac": 100,
+     "t": 64.2
+    },
+    "map7": {
+     "laps": 5,
+     "coll": 3,
+     "left": 0,
+     "rear": 1,
+     "frac": 81,
+     "t": 17.8
+    },
+    "x6": {
+     "laps": 4,
+     "coll": 4,
+     "left": 0,
+     "rear": 0,
+     "frac": 62,
+     "t": 45.8
+    },
+    "z1": {
+     "laps": 7,
+     "coll": 1,
+     "left": 0,
+     "rear": 0,
+     "frac": 97,
+     "t": 9.6
+    },
+    "z8": {
+     "laps": 7,
+     "coll": 1,
+     "left": 0,
+     "rear": 0,
+     "frac": 93,
+     "t": 13.4
+    }
+   },
+   "TEST opponent-free, filter 6": {
+    "map3": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 1,
+     "frac": 100,
+     "t": 36.4
+    },
+    "map5": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 0,
+     "frac": 100,
+     "t": 47.5
+    },
+    "map7": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 0,
+     "frac": 100,
+     "t": 13.8
+    },
+    "x6": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 1,
+     "frac": 100,
+     "t": 33.7
+    },
+    "z1": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 0,
+     "frac": 100,
+     "t": 7.1
+    },
+    "z8": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 0,
+     "frac": 100,
+     "t": 9.1
+    }
+   },
+   "DIAG filter 6": {}
+  },
+  "s3F_s0": {
+   "TEST no filter": {
+    "map3": {
+     "laps": 3,
+     "coll": 0,
+     "left": 5,
+     "rear": 7,
+     "frac": 58,
+     "t": 40.5
+    },
+    "map5": {
+     "laps": 2,
+     "coll": 3,
+     "left": 3,
+     "rear": 5,
+     "frac": 41,
+     "t": 50.6
+    },
+    "map7": {
+     "laps": 2,
+     "coll": 4,
+     "left": 2,
+     "rear": 5,
+     "frac": 58,
+     "t": 15.5
+    },
+    "x6": {
+     "laps": 4,
+     "coll": 1,
+     "left": 3,
+     "rear": 5,
+     "frac": 65,
+     "t": 37.6
+    },
+    "z1": {
+     "laps": 3,
+     "coll": 4,
+     "left": 1,
+     "rear": 1,
+     "frac": 80,
+     "t": 7.9
+    },
+    "z8": {
+     "laps": 6,
+     "coll": 2,
+     "left": 0,
+     "rear": 0,
+     "frac": 86,
+     "t": 10.7
+    }
+   },
+   "TEST filter 6": {
+    "map3": {
+     "laps": 6,
+     "coll": 2,
+     "left": 0,
+     "rear": 0,
+     "frac": 80,
+     "t": 46.7
+    },
+    "map5": {
+     "laps": 7,
+     "coll": 0,
+     "left": 0,
+     "rear": 2,
+     "frac": 96,
+     "t": 58.5
+    },
+    "map7": {
+     "laps": 5,
+     "coll": 3,
+     "left": 0,
+     "rear": 1,
+     "frac": 84,
+     "t": 17.5
+    },
+    "x6": {
+     "laps": 6,
+     "coll": 1,
+     "left": 1,
+     "rear": 1,
+     "frac": 83,
+     "t": 43.8
+    },
+    "z1": {
+     "laps": 7,
+     "coll": 1,
+     "left": 0,
+     "rear": 0,
+     "frac": 98,
+     "t": 9.3
+    },
+    "z8": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 1,
+     "frac": 100,
+     "t": 13.7
+    }
+   },
+   "TEST opponent-free, filter 6": {
+    "map3": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 0,
+     "frac": 100,
+     "t": 39.8
+    },
+    "map5": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 0,
+     "frac": 100,
+     "t": 52.3
+    },
+    "map7": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 0,
+     "frac": 100,
+     "t": 15.7
+    },
+    "x6": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 0,
+     "frac": 100,
+     "t": 37.9
+    },
+    "z1": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 0,
+     "frac": 100,
+     "t": 8.1
+    },
+    "z8": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 1,
+     "frac": 100,
+     "t": 10.7
+    }
+   },
+   "DIAG filter 6": {}
+  }
+ },
+ "f5": {
+  "s2_att5_s0": {
+   "TEST no filter": {
+    "map3": {
+     "laps": 7,
+     "coll": 1,
+     "left": 0,
+     "rear": 1,
+     "frac": 89,
+     "t": 33.9
+    },
+    "map5": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 1,
+     "frac": 100,
+     "t": 44.1
+    },
+    "map7": {
+     "laps": 7,
+     "coll": 1,
+     "left": 0,
+     "rear": 2,
+     "frac": 89,
+     "t": 13.2
+    },
+    "x6": {
+     "laps": 7,
+     "coll": 1,
+     "left": 0,
+     "rear": 1,
+     "frac": 89,
+     "t": 31.4
+    },
+    "z1": {
+     "laps": 7,
+     "coll": 1,
+     "left": 0,
+     "rear": 0,
+     "frac": 95,
+     "t": 6.6
+    },
+    "z8": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 0,
+     "frac": 100,
+     "t": 8.4
+    }
+   },
+   "TEST filter 5": {
+    "map3": {
+     "laps": 7,
+     "coll": 1,
+     "left": 0,
+     "rear": 1,
+     "frac": 89,
+     "t": 34.8
+    },
+    "map5": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 1,
+     "frac": 100,
+     "t": 45.1
+    },
+    "map7": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 1,
+     "frac": 100,
+     "t": 15.4
+    },
+    "x6": {
+     "laps": 5,
+     "coll": 2,
+     "left": 1,
+     "rear": 1,
+     "frac": 67,
+     "t": 32.0
+    },
+    "z1": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 0,
+     "frac": 100,
+     "t": 7.5
+    },
+    "z8": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 1,
+     "frac": 100,
+     "t": 9.5
+    }
+   },
+   "TEST opponent-free, filter 5": {
+    "map3": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 2,
+     "frac": 100,
+     "t": 34.0
+    },
+    "map5": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 1,
+     "frac": 100,
+     "t": 44.1
+    },
+    "map7": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 1,
+     "frac": 100,
+     "t": 13.1
+    },
+    "x6": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 2,
+     "frac": 100,
+     "t": 31.4
+    },
+    "z1": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 0,
+     "frac": 100,
+     "t": 6.6
+    },
+    "z8": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 1,
+     "frac": 100,
+     "t": 8.4
+    }
+   },
+   "DIAG filter 5": {}
+  },
+  "s3A_s0": {
+   "TEST no filter": {
+    "map3": {
+     "laps": 7,
+     "coll": 1,
+     "left": 0,
+     "rear": 2,
+     "frac": 88,
+     "t": 37.7
+    },
+    "map5": {
+     "laps": 6,
+     "coll": 2,
+     "left": 0,
+     "rear": 0,
+     "frac": 77,
+     "t": 48.1
+    },
+    "map7": {
+     "laps": 5,
+     "coll": 2,
+     "left": 1,
+     "rear": 2,
+     "frac": 77,
+     "t": 14.2
+    },
+    "x6": {
+     "laps": 6,
+     "coll": 2,
+     "left": 0,
+     "rear": 0,
+     "frac": 78,
+     "t": 33.6
+    },
+    "z1": {
+     "laps": 2,
+     "coll": 6,
+     "left": 0,
+     "rear": 0,
+     "frac": 67,
+     "t": 6.8
+    },
+    "z8": {
+     "laps": 5,
+     "coll": 3,
+     "left": 0,
+     "rear": 1,
+     "frac": 83,
+     "t": 8.9
+    }
+   },
+   "TEST filter 5": {
+    "map3": {
+     "laps": 5,
+     "coll": 3,
+     "left": 0,
+     "rear": 1,
+     "frac": 68,
+     "t": 44.4
+    },
+    "map5": {
+     "laps": 7,
+     "coll": 1,
+     "left": 0,
+     "rear": 0,
+     "frac": 89,
+     "t": 53.5
+    },
+    "map7": {
+     "laps": 5,
+     "coll": 2,
+     "left": 1,
+     "rear": 2,
+     "frac": 82,
+     "t": 16.5
+    },
+    "x6": {
+     "laps": 4,
+     "coll": 2,
+     "left": 2,
+     "rear": 4,
+     "frac": 59,
+     "t": 38.4
+    },
+    "z1": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 1,
+     "frac": 100,
+     "t": 9.1
+    },
+    "z8": {
+     "laps": 5,
+     "coll": 3,
+     "left": 0,
+     "rear": 1,
+     "frac": 83,
+     "t": 12.0
+    }
+   },
+   "TEST opponent-free, filter 5": {
+    "map3": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 1,
+     "frac": 100,
+     "t": 37.7
+    },
+    "map5": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 1,
+     "frac": 100,
+     "t": 48.1
+    },
+    "map7": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 2,
+     "frac": 100,
+     "t": 14.1
+    },
+    "x6": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 4,
+     "frac": 100,
+     "t": 33.3
+    },
+    "z1": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 0,
+     "frac": 100,
+     "t": 6.7
+    },
+    "z8": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 0,
+     "frac": 100,
+     "t": 8.9
+    }
+   },
+   "DIAG filter 5": {}
+  },
+  "s3A_s1": {
+   "TEST no filter": {
+    "map3": {
+     "laps": 4,
+     "coll": 4,
+     "left": 0,
+     "rear": 3,
+     "frac": 69,
+     "t": 38.2
+    },
+    "map5": {
+     "laps": 4,
+     "coll": 4,
+     "left": 0,
+     "rear": 1,
+     "frac": 57,
+     "t": 50.1
+    },
+    "map7": {
+     "laps": 2,
+     "coll": 3,
+     "left": 3,
+     "rear": 4,
+     "frac": 63,
+     "t": 13.8
+    },
+    "x6": {
+     "laps": 5,
+     "coll": 2,
+     "left": 1,
+     "rear": 1,
+     "frac": 70,
+     "t": 34.8
+    },
+    "z1": {
+     "laps": 5,
+     "coll": 3,
+     "left": 0,
+     "rear": 0,
+     "frac": 79,
+     "t": 7.4
+    },
+    "z8": {
+     "laps": 6,
+     "coll": 2,
+     "left": 0,
+     "rear": 0,
+     "frac": 85,
+     "t": 9.7
+    }
+   },
+   "TEST filter 5": {
+    "map3": {
+     "laps": 7,
+     "coll": 0,
+     "left": 1,
+     "rear": 4,
+     "frac": 92,
+     "t": 41.5
+    },
+    "map5": {
+     "laps": 5,
+     "coll": 2,
+     "left": 1,
+     "rear": 1,
+     "frac": 75,
+     "t": 53.4
+    },
+    "map7": {
+     "laps": 7,
+     "coll": 0,
+     "left": 1,
+     "rear": 1,
+     "frac": 95,
+     "t": 15.8
+    },
+    "x6": {
+     "laps": 5,
+     "coll": 2,
+     "left": 1,
+     "rear": 3,
+     "frac": 80,
+     "t": 38.7
+    },
+    "z1": {
+     "laps": 7,
+     "coll": 1,
+     "left": 0,
+     "rear": 1,
+     "frac": 96,
+     "t": 8.7
+    },
+    "z8": {
+     "laps": 6,
+     "coll": 1,
+     "left": 1,
+     "rear": 3,
+     "frac": 93,
+     "t": 11.9
+    }
+   },
+   "TEST opponent-free, filter 5": {
+    "map3": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 3,
+     "frac": 100,
+     "t": 38.1
+    },
+    "map5": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 0,
+     "frac": 100,
+     "t": 50.0
+    },
+    "map7": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 0,
+     "frac": 100,
+     "t": 13.9
+    },
+    "x6": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 1,
+     "frac": 100,
+     "t": 34.6
+    },
+    "z1": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 1,
+     "frac": 100,
+     "t": 7.6
+    },
+    "z8": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 0,
+     "frac": 100,
+     "t": 9.7
+    }
+   },
+   "DIAG filter 5": {}
+  },
+  "s3B_s0": {
+   "TEST no filter": {
+    "map3": {
+     "laps": 7,
+     "coll": 1,
+     "left": 0,
+     "rear": 1,
+     "frac": 90,
+     "t": 35.9
+    },
+    "map5": {
+     "laps": 5,
+     "coll": 3,
+     "left": 0,
+     "rear": 0,
+     "frac": 66,
+     "t": 46.0
+    },
+    "map7": {
+     "laps": 6,
+     "coll": 2,
+     "left": 0,
+     "rear": 1,
+     "frac": 87,
+     "t": 14.3
+    },
+    "x6": {
+     "laps": 5,
+     "coll": 3,
+     "left": 0,
+     "rear": 2,
+     "frac": 72,
+     "t": 33.1
+    },
+    "z1": {
+     "laps": 3,
+     "coll": 5,
+     "left": 0,
+     "rear": 0,
+     "frac": 68,
+     "t": 6.9
+    },
+    "z8": {
+     "laps": 6,
+     "coll": 2,
+     "left": 0,
+     "rear": 0,
+     "frac": 89,
+     "t": 9.1
+    }
+   },
+   "TEST filter 5": {
+    "map3": {
+     "laps": 6,
+     "coll": 2,
+     "left": 0,
+     "rear": 2,
+     "frac": 78,
+     "t": 40.7
+    },
+    "map5": {
+     "laps": 6,
+     "coll": 1,
+     "left": 0,
+     "rear": 1,
+     "frac": 84,
+     "t": 50.6
+    },
+    "map7": {
+     "laps": 7,
+     "coll": 1,
+     "left": 0,
+     "rear": 1,
+     "frac": 93,
+     "t": 16.2
+    },
+    "x6": {
+     "laps": 4,
+     "coll": 3,
+     "left": 1,
+     "rear": 3,
+     "frac": 62,
+     "t": 37.5
+    },
+    "z1": {
+     "laps": 5,
+     "coll": 2,
+     "left": 0,
+     "rear": 0,
+     "frac": 87,
+     "t": 8.7
+    },
+    "z8": {
+     "laps": 6,
+     "coll": 2,
+     "left": 0,
+     "rear": 0,
+     "frac": 91,
+     "t": 12.0
+    }
+   },
+   "TEST opponent-free, filter 5": {
+    "map3": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 0,
+     "frac": 100,
+     "t": 34.8
+    },
+    "map5": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 2,
+     "frac": 100,
+     "t": 45.1
+    },
+    "map7": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 1,
+     "frac": 100,
+     "t": 13.3
+    },
+    "x6": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 0,
+     "frac": 100,
+     "t": 31.9
+    },
+    "z1": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 0,
+     "frac": 100,
+     "t": 6.5
+    },
+    "z8": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 1,
+     "frac": 100,
+     "t": 8.6
+    }
+   },
+   "DIAG filter 5": {}
+  },
+  "s3B_s1": {
+   "TEST no filter": {
+    "map3": {
+     "laps": 3,
+     "coll": 4,
+     "left": 1,
+     "rear": 1,
+     "frac": 53,
+     "t": 36.4
+    },
+    "map5": {
+     "laps": 4,
+     "coll": 4,
+     "left": 0,
+     "rear": 2,
+     "frac": 61,
+     "t": 47.1
+    },
+    "map7": {
+     "laps": 5,
+     "coll": 2,
+     "left": 1,
+     "rear": 3,
+     "frac": 86,
+     "t": 15.4
+    },
+    "x6": {
+     "laps": 3,
+     "coll": 3,
+     "left": 2,
+     "rear": 4,
+     "frac": 52,
+     "t": 35.1
+    },
+    "z1": {
+     "laps": 4,
+     "coll": 4,
+     "left": 0,
+     "rear": 0,
+     "frac": 80,
+     "t": 7.4
+    },
+    "z8": {
+     "laps": 4,
+     "coll": 4,
+     "left": 0,
+     "rear": 0,
+     "frac": 74,
+     "t": 9.6
+    }
+   },
+   "TEST filter 5": {
+    "map3": {
+     "laps": 6,
+     "coll": 2,
+     "left": 0,
+     "rear": 3,
+     "frac": 83,
+     "t": 42.9
+    },
+    "map5": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 4,
+     "frac": 100,
+     "t": 53.8
+    },
+    "map7": {
+     "laps": 5,
+     "coll": 3,
+     "left": 0,
+     "rear": 2,
+     "frac": 87,
+     "t": 16.4
+    },
+    "x6": {
+     "laps": 4,
+     "coll": 2,
+     "left": 2,
+     "rear": 4,
+     "frac": 66,
+     "t": 37.7
+    },
+    "z1": {
+     "laps": 7,
+     "coll": 1,
+     "left": 0,
+     "rear": 0,
+     "frac": 97,
+     "t": 8.9
+    },
+    "z8": {
+     "laps": 7,
+     "coll": 1,
+     "left": 0,
+     "rear": 0,
+     "frac": 95,
+     "t": 12.0
+    }
+   },
+   "TEST opponent-free, filter 5": {
+    "map3": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 0,
+     "frac": 100,
+     "t": 34.7
+    },
+    "map5": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 3,
+     "frac": 100,
+     "t": 45.6
+    },
+    "map7": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 0,
+     "frac": 100,
+     "t": 13.5
+    },
+    "x6": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 3,
+     "frac": 100,
+     "t": 32.6
+    },
+    "z1": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 0,
+     "frac": 100,
+     "t": 7.0
+    },
+    "z8": {
+     "laps": 8,
+     "coll": 0,
+     "left": 0,
+     "rear": 0,
+     "frac": 100,
+     "t": 8.9
+    }
+   },
+   "DIAG filter 5": {}
+  }
+ }
+}

@@ -1,0 +1,1 @@
+--headway 0.3 --lat 0.055 --version 6 --t-act 0.8 --clear 0.09 --backup 12 --v-pass 0.15 --horizon 4 --lanes own
