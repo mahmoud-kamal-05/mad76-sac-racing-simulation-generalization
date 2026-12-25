@@ -101,12 +101,14 @@ The thesis names every track by its role; the code and the run folders keep the 
 | T1 | `mad76` | training track 1 (MAD76 track of the reference paper) |
 | T2, T3, T4, T5 | `map2`, `map4`, `map6`, `map8` | training tracks 2–5 |
 | V1, V2 | `newmap`, `x5` | validation tracks |
-| H1, H2, H3 | `map3`, `map5`, `map7` | held-out test tracks (H3: the only one with sharp corners) |
+| H1, H2, H3 | `map3`, `map5`, `map7` | held-out test tracks |
 | H4, H5, H6 | `x6`, `z1`, `z8` | generated held-out test tracks |
+
+Five tracks are scaled-down versions of known tracks: T2 Austria, T3 Porto (F1TENTH), V1 Barcelona, H1 Monaco, H2 Silverstone.
 
 Terms: *slow-moving* opponent = below 0.15 m/s, *stationary* = standing still, *opponent-free control* = the same test drives without an opponent, *throttle safety filter* = `shield.py`, *throttle-and-steering safety filter* = `shield2.py`, *time-to-contact penalty* = `--close-pen`, *extended perception range* = `--wide`.
 
-**Limitations (stated in the thesis):** one held-out track with sharp corners, single seeds for some experiments, and no physical experiments.
+**Limitations (stated in the thesis):** corners no sharper than those of the training tracks, single seeds for some experiments, and no physical experiments.
 
 ## Media
 
