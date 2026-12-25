@@ -1,6 +1,8 @@
-# Generalizing a SAC Racing Agent to Unseen Tracks (MAD76, 1:76 miniature cars)
+# Transfer Learning and Zero-Shot Generalization in Reinforcement Learning
 
-Bachelor thesis project, German International University (GIU), Faculty of Engineering.
+### Soft Actor-Critic Racing Agents on Unseen Maps with Multiple Opponents
+
+Bachelor thesis project by Mahmoud Kamal, German International University (GIU), Faculty of Engineering. Platform: MAD76, 1:76 miniature cars, in simulation. The words *map* and *track* mean the same here.
 
 Learned driving policies for miniature autonomous cars are usually trained and tested on a single track. This project reproduces the **Soft Actor-Critic (SAC)** agent of the [MAD76](https://github.com/modbas/mad76) reference paper in simulation, then asks: **does the policy still drive track layouts it has never seen?** The answer for the unchanged policy is no, and a chain of one-change-at-a-time experiments fixes that.
 
