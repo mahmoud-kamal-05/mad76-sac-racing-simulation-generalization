@@ -94,10 +94,11 @@ The first filter that helps all Stage 3 actors (mean 28.0 → 35.5 laps). Data: 
 | Stage 3 Baseline, seed 1 | 26/48 | 40/48 | **48/48** | 18 -> 0 | 1.24x |
 | Stage 3 Wide-Perception, seed 0 | 32/48 | 33/48 | **42/48** | 16 -> 3 | 1.46x |
 | Stage 3 Wide-Perception, seed 1 | 23/48 | 38/48 | **47/48** | 21 -> 0 | 1.38x |
+| Stage 3 Shielded Fine-Tuning, seed 0 | 20/48 | 39/48 | **42/48** | 14 -> 3 | 1.13x |
 | Stage 2 attempt 5, seed 0 | 44/48 | 41/48 | **48/48** | 4 -> 0 | 1.21x |
 | Stage 2 attempt 5, seed 1 | 39/48 | 37/48 | **41/48** | 9 -> 0 | 1.22x |
 
-The four Stage 3 actors together: 112 -> **180 of 192 laps**, collisions 71 -> 6. A perfect result on 48 drives does not mean that the car never collides: on the validation drives the best Stage 3 actor completed 57 of 64 laps, with six collisions. Data: `data/filter7/`.
+The four main Stage 3 actors (Baseline and Wide-Perception) together: 112 -> **180 of 192 laps**, collisions 71 -> 6. A perfect result on 48 drives does not mean that the car never collides: on the validation drives the best Stage 3 actor completed 57 of 64 laps, with six collisions. Data: `data/filter7/`.
 
 **19. Final training: did not improve the driver.** Two runs continued the Baseline run (seed 0) for 1,500 episodes with more difficult traffic, a short history of observations, a collision penalty that depends on fault and a bonus for every opponent passed. Targeted Training (no filter while learning): 12/48 without a filter, 41/48 with filter 7. Filter-Assisted Training (filter 7 while learning): 4/48 without a filter, 39/48 with it - it depends on its filter. Opponent-free 48/48 for both. Data: `data/final_training/`.
 
