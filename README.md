@@ -8,7 +8,23 @@ Learned driving policies for miniature autonomous cars are usually trained and t
 
 ![All tracks compared](assets/images/maps_compare.png)
 
+## Final results
+
+All results are **zero-shot**: 48 drives on six held-out tracks (H1-H6) and 64 drives on eight fresh tracks (F1-F8) that were generated right before the final test. Stage 1 uses the last checkpoint of each run, Stages 2 and 3 the checkpoint chosen on separate validation tracks; the table shows the better of two seeds for Stages 2 and 3 (the other seeds are in the sections below).
+
+| Stage | Traffic | Driver | H1-H6, no filter | H1-H6, filter 7 | Fresh tracks |
+|---|---|---|---|---|---|
+| 1 | none | No-Position + Random-Start + Multi-Map, 3 seeds | **48/48** each | - | **64/64** each |
+| 2 | 1 opponent | attempt 5, seed 0 | 44/48 | **48/48** | 62/64 without a filter (filter 7 not tested there) |
+| 3 | 3 opponents | Baseline, seed 1 | 26/48 | **48/48** | 41/64 without a filter, **62/64** with filter 7 |
+
+The price of filter 7 is speed: in traffic, laps of these drivers take 21 % (one opponent) and 24 % (three opponents) longer than driving alone.
+
+![All test results on H1-H6](assets/figures/fig_heat_all.png)
+
 ## Key results
+
+The numbered list follows the order of the work; "best result so far" statements refer to that moment.
 
 **1. Reproduction (Stage 1, driving without opponents).** Over 50 simulated laps, lap times are 3.325–3.450 s with no violations, which falls inside the range reported for the real cars in the paper.
 
@@ -48,11 +64,11 @@ With the last checkpoints of three seeds, the No-Position + Random-Start + Multi
 | Baseline | 22/48 | **31/48** (+18.8 pp) | 26 → 16 | 0 → 1 | 48/48 |
 | Wide-Perception | 21/48 | **32/48** (+22.9 pp) | 20 → 16 | 7 → 0 | 48/48 |
 
-The generalization survived the training (opponent-free 48/48), but the gain was not confirmed on the 64 validation-map diagnostic drives, and the throttle-based filters 1, 2 and 4 *lowered* the laps with three opponents (20–27/48), partly because drives ran out of time behind stationary cars. Seed 1 and a shielded-training run (the Shielded Training run: filter 2 active while learning, corrected actions penalized) are running. Data: `data/stage3_s0/`.
+The generalization survived the training (opponent-free 48/48), but the gain was not confirmed on the 64 validation-map diagnostic drives, and the throttle-based filters 1, 2 and 4 *lowered* the laps with three opponents (20–27/48), partly because drives ran out of time behind stationary cars. Seed 1 follows in item 13 and the Shielded Training run in item 14. Data: `data/stage3_s0/`.
 
 **13. Stage 3, second seed.** Seed 1 of the Baseline and Wide-Perception runs: **26/48** and **23/48** (seed 0: 31 and 32; before training: 22 and 21); opponent-free 48/48. Mean over the seeds: 28.5 and 27.5/48. With three opponents the throttle-based filters have no consistent effect (seed 0 lower, seed 1 higher, up to 33/48); their recorded drives show the car held at a standstill behind stationary or slower cars (34 drives ran out of time). Data: `data/stage3_s1/`, `data/stage3_s0_media_index/`.
 
-**14. Shielded training (filter 2 active while learning, corrected steps penalized).** Did not help. Stage 2 attempt 7 (attempt 5 configuration + shield): 31 and 36/48 without a filter (attempt 5: 44, 39), 43 and 45/48 with filter 2, 46/48 with filter 4 (seed 1) — the actor learned to rely on the filter. Stage 3 Shielded Training: 18/48 (the Baseline run: 31), only 6 collisions but 19 drives out of time — it learned to hang back. A milder version (the Shielded Fine-Tuning run: small penalty, fading shield, corrected actions stored) is being compared with a control run. Data: `data/stage2_attempt7/`, `data/stage3_runS/`, `data/stage3_runF/`.
+**14. Shielded training (filter 2 active while learning, corrected steps penalized).** Did not help. Stage 2 attempt 7 (attempt 5 configuration + shield): 31 and 36/48 without a filter (attempt 5: 44, 39), 43 and 45/48 with filter 2, 46/48 with filter 4 (seed 1) — the actor learned to rely on the filter. Stage 3 Shielded Training: 18/48 (the Baseline run: 31), only 6 collisions but 19 drives out of time — it learned to hang back. A milder version (the Shielded Fine-Tuning run: small penalty, fading shield, corrected actions stored) is compared with a control run in item 16. Data: `data/stage2_attempt7/`, `data/stage3_runS/`, `data/stage3_runF/`.
 
 **15. Filter 5 — passing a stationary car (no training).** Filters 1 and 2 stop behind a stationary car and never steer around it (their evasive steering needs the ego car to be faster than the opponent). Filter 5 keeps moving slowly and steers around it. Passing speed chosen on V1/V2, one test on H1–H6:
 
@@ -70,9 +86,24 @@ The first filter that helps all Stage 3 actors (mean 28.0 → 35.5 laps). Data: 
 
 **17. Filter 6 — predictive safety filter (no training), all actors.** Filter 5 + a backup check: the action is rolled out a few steps ahead and must leave a safe way to stop, with the opponents predicted along the road. Horizon and opponent prediction chosen per actor on V1/V2, one test on H1–H6. Stage 3 (laps of 48, no filter → filter 5 → filter 6): Baseline s0 31 → 34 → **37**, Baseline s1 26 → 37 → **40**, Wide-Perception s0 32 → 34 → **33**, Wide-Perception s1 23 → 37 → **38**, Shielded Fine-Tuning 20 → – → **39**. Mean of the four actors 35.5 (filter 5) → 37.0 (filter 6); collisions not lower than with filter 5 (≈9.5); the gain comes from fewer departures; laps 26–39 % slower than without a filter (filter 5: 14–21 %). Stage 2 (one opponent) got worse: 44 → 41 and 39 → 37. Opponent-free 48/48 for all. Data: `data/filter6/`, parser `tools/parse_filter6.py`.
 
-**18. Final training (running): targeted training and filter-assisted learning.** Goal: fewer collisions without losing speed. Filter 7 (`shield7.py`, reduced time gap with robust prediction): filter 6 with half the time gap of the throttle rule (0.15 s) and a more robust check (opponents may brake, 0.012 m safety margin, check in every step). The Targeted Training and Filter-Assisted Training runs (run folders `gen3_GA_s0` and `gen3_GS_s0`) continue the Baseline run (seed 0) for 1,500 episodes with: history of 3 observations, stationary/slow car in the own lane in 30 % of the episodes, frequent lane changes and sudden braking of the opponents, short tracks twice as often, collision memory, GT Sophy-style collision penalty (small for any contact, larger when at fault) and a bonus for every opponent passed. The Targeted Training run learns without a filter; the Filter-Assisted Training run learns with filter 7 (small correction penalty) and is selected with it. Scripts: `tools/run_chain2.sh` → `tools/run_final.sh` + `tools/run_f7.sh`. (Replaces the earlier plan `run_f6wide.sh` / `run_recipe.sh`, which was not run.)
+**18. Filter 7 - braking later, checking more strictly (no training).** `shield7.py` is filter 6 with half the time gap (0.15 s) and a stricter check: opponents may brake, a 0.012 m safety margin, a check in every step. Settings chosen per actor on V1/V2, one test on H1-H6 (completed laps, collisions):
 
-**19. Planned: final test on fresh tracks.** Every decision so far was made with the results on H1-H6 in view, so the final systems are tested once more on eight new tracks generated from fixed, unused seeds right before the test, each with a shape that no training, validation or test track has (kidney, boomerang, heart, triangle, dog-bone, L-shape, cross, T-shape; 3-18 m, lane 0.19-0.23 m, corners from gentle to as sharp as drivable; `tools/make_fresh_tracks.py`, `tools/run_fresh.sh`, loaded with `FRESH=1`). The actors themselves cannot memorise H1-H6: they do not learn during a test.
+| Actor | No filter | Filter 6 | Filter 7 | Collisions, none -> filter 7 | Lap time, filter 7 against alone |
+|---|---|---|---|---|---|
+| Stage 3 Baseline, seed 0 | 31/48 | 37/48 | **43/48** | 16 -> 3 | 1.32x |
+| Stage 3 Baseline, seed 1 | 26/48 | 40/48 | **48/48** | 18 -> 0 | 1.24x |
+| Stage 3 Wide-Perception, seed 0 | 32/48 | 33/48 | **42/48** | 16 -> 3 | 1.46x |
+| Stage 3 Wide-Perception, seed 1 | 23/48 | 38/48 | **47/48** | 21 -> 0 | 1.38x |
+| Stage 2 attempt 5, seed 0 | 44/48 | 41/48 | **48/48** | 4 -> 0 | 1.21x |
+| Stage 2 attempt 5, seed 1 | 39/48 | 37/48 | **41/48** | 9 -> 0 | 1.22x |
+
+The four Stage 3 actors together: 112 -> **180 of 192 laps**, collisions 71 -> 6. A perfect result on 48 drives does not mean that the car never collides: on the validation drives the best Stage 3 actor completed 57 of 64 laps, with six collisions. Data: `data/filter7/`.
+
+**19. Final training: did not improve the driver.** Two runs continued the Baseline run (seed 0) for 1,500 episodes with more difficult traffic, a short history of observations, a collision penalty that depends on fault and a bonus for every opponent passed. Targeted Training (no filter while learning): 12/48 without a filter, 41/48 with filter 7. Filter-Assisted Training (filter 7 while learning): 4/48 without a filter, 39/48 with it - it depends on its filter. Opponent-free 48/48 for both. Data: `data/final_training/`.
+
+**20. Final test on fresh tracks.** Every earlier decision was made with the results on H1-H6 in view, so the final systems were tested once more on eight new tracks (kidney, boomerang, heart, triangle, dog-bone, L-shape, cross, T-shape; 3-18 m), generated from unused seeds right before the test. Driving alone: **192/192** laps in Stage 1. One opponent (attempt 5, seed 0): **62/64** without a filter, 63/64 with filter 2. Three opponents, four main actors: 168/256 without a filter, **244/256** with filter 7 (collisions 87 -> 10). The other three main actors (Baseline seed 1, both Wide-Perception seeds) were added after the first results without a filter were known, but before those with a filter were read; no actor, filter or setting was changed after the start of the test. Data: `data/fresh_results/`, tracks: `data/fresh/f1`-`f8`; scripts: `tools/make_fresh_tracks.py`, `tools/run_fresh.sh`, `tools/run_fresh2.sh`.
+
+![Results on the fresh tracks](assets/figures/fig_freshres.png)
 
 ### Experiment and run names used in the thesis
 
@@ -108,7 +139,7 @@ Five tracks are scaled-down versions of known tracks: T2 Austria, T3 Porto (F1TE
 
 Terms: *slow-moving* opponent = below 0.15 m/s, *stationary* = standing still, *opponent-free control* = the same test drives without an opponent, *throttle safety filter* = `shield.py`, *throttle-and-steering safety filter* = `shield2.py`, *time-to-contact penalty* = `--close-pen`, *extended perception range* = `--wide`.
 
-**Limitations (stated in the thesis):** corners no sharper than those of the training tracks, single seeds for some experiments, and no physical experiments.
+**Limitations:** the results hold for corners like those of the training tracks; single seeds for some experiments, and no physical experiments.
 
 ## Media
 
@@ -144,6 +175,7 @@ Live training dashboard:
 | ![Before/after](assets/figures/fig_s3_beforeafter.png) Same drive before and after Stage 3 training | ![Shielded training](assets/figures/fig_shieldtrain.png) Shielded training in Stages 2 and 3 |
 
 | ![Filter 5](assets/figures/fig_f5.png) Filter 5 on all actors | ![Filter 6](assets/figures/fig_f6.png) Filter 6 on all seven actors |
+| ![Filter 7](assets/figures/fig_f7.png) Filter 7 and the final training | ![Fresh tracks](assets/figures/fig_freshres.png) Final test on the fresh tracks |
 
 All figures of the thesis that were produced by this project are in [`assets/figures/`](assets/figures/) (training curves, collisions and violations per run, map catalogue, picture series).
 
@@ -202,6 +234,7 @@ python eval_gen2.py --actor runs/gen_B/actor_last.pt --maps all
 - `shield.py`: rule-based safety filter (throttle only) on top of a trained actor
 - `shield2.py`: throttle-and-steering safety filter: the throttle rule plus evasive steering away from an opponent in the path
 - `shield3.py`: track-boundary safety filter (filter 3: predicts the car in the vehicle model and corrects actions that would leave the road) and the throttle, steering and track-boundary safety filter (filter 4)
+- `shield5.py`, `shield6.py`, `shield7.py`: filter 5 (steers around stationary cars), filter 6 (predictive, with a backup check), filter 7 (brakes later, checks more strictly)
 - `tools/compare_videos.py`, `tools/compare_media.sh`: the same test drive in six versions (no filter, filters 1-4, opponent-free) side by side in one video
 - `tools/s3_media.sh`: pictures and videos of Stage 3 before training (starting actors with three opponents) and after training (final actors, with and without the new filters)
 - `tools/run_s3.sh`: Stage 3 on several tracks (three opponents, two runs started from the best Stage 2 actors), with all tests and the choice of the new filters

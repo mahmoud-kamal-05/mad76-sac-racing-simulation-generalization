@@ -1,0 +1,90 @@
+----- final run GA s0, three opponents, no filter
+safety filter: off
+actor runs/gen3_GA_s0/actor_bestval.pt | s5 OFF | kappa_ref 23.9 | 8 starts per map | opponents 3
+
+map       L [m]  laps done  collisions  left track  rear out  lap frac  lap time
+f1         3.00       0/8         6/8         2/8       2/8       54 %     nan s
+f2         4.50       3/8         4/8         1/8       1/8       56 %    11.2 s
+f3         5.50       1/8         5/8         2/8       2/8       54 %    14.5 s
+f4         7.00       0/8         6/8         2/8       3/8       38 %     nan s
+f5         9.00       2/8         4/8         2/8       3/8       39 %    20.1 s
+f6        11.00       3/8         5/8         0/8       1/8       49 %    25.2 s
+f7        14.00       0/8         5/8         3/8       4/8       19 %     nan s
+f8        18.00       0/8         4/8         4/8       5/8       11 %     nan s
+
+mean lap fraction over these 8 maps: 40 %
+----- final run GA s0, filter 7
+safety filter: on (version 7), headway 0.15 s, lateral 0.055 m, v_pass 0.15 m/s, horizon 4 + backup 12 steps, opponent lanes own
+actor runs/gen3_GA_s0/actor_bestval.pt | s5 OFF | kappa_ref 23.9 | 8 starts per map | opponents 3
+
+map       L [m]  laps done  collisions  left track  rear out  lap frac  lap time
+f1         3.00       5/8         2/8         1/8       1/8       77 %     9.7 s
+f2         4.50       8/8         0/8         0/8       0/8      100 %    15.0 s
+f3         5.50       8/8         0/8         0/8       0/8      100 %    19.2 s
+f4         7.00       6/8         2/8         0/8       1/8       77 %    23.3 s
+f5         9.00       8/8         0/8         0/8       0/8      100 %    25.8 s
+f6        11.00       8/8         0/8         0/8       0/8      100 %    33.4 s
+f7        14.00       7/8         0/8         0/8       0/8       94 %    45.5 s
+f8        18.00       7/8         1/8         0/8       1/8       88 %    50.6 s
+
+mean lap fraction over these 8 maps: 92 %
+----- final run GA s0, opponent-free
+safety filter: off
+actor runs/gen3_GA_s0/actor_bestval.pt | s5 OFF | kappa_ref 23.9 | 8 starts per map | opponents 0
+
+map       L [m]  laps done  collisions  left track  rear out  lap frac  lap time
+f1         3.00       8/8         0/8         0/8       0/8      100 %     6.6 s
+f2         4.50       8/8         0/8         0/8       0/8      100 %    10.1 s
+f3         5.50       8/8         0/8         0/8       1/8      100 %    12.7 s
+f4         7.00       8/8         0/8         0/8       0/8      100 %    15.8 s
+f5         9.00       8/8         0/8         0/8       0/8      100 %    19.2 s
+f6        11.00       8/8         0/8         0/8       1/8      100 %    23.9 s
+f7        14.00       8/8         0/8         0/8       1/8      100 %    31.3 s
+f8        18.00       8/8         0/8         0/8       0/8      100 %    39.3 s
+
+mean lap fraction over these 8 maps: 100 %
+----- final run GS s0, three opponents, no filter
+safety filter: off
+actor runs/gen3_GS_s0/actor_bestval.pt | s5 OFF | kappa_ref 23.9 | 8 starts per map | opponents 3
+
+map       L [m]  laps done  collisions  left track  rear out  lap frac  lap time
+f1         3.00       3/8         1/8         4/8       5/8       67 %     7.9 s
+f2         4.50       1/8         4/8         3/8       3/8       48 %    11.5 s
+f3         5.50       0/8         4/8         4/8       5/8       34 %     nan s
+f4         7.00       0/8         2/8         6/8       6/8       22 %     nan s
+f5         9.00       1/8         2/8         5/8       6/8       42 %    21.7 s
+f6        11.00       0/8         3/8         5/8       7/8       24 %     nan s
+f7        14.00       1/8         1/8         6/8       7/8       22 %    34.2 s
+f8        18.00       1/8         2/8         5/8       8/8       24 %    42.5 s
+
+mean lap fraction over these 8 maps: 35 %
+----- final run GS s0, filter 7
+safety filter: on (version 7), headway 0.15 s, lateral 0.055 m, v_pass 0.15 m/s, horizon 4 + backup 12 steps, opponent lanes own
+actor runs/gen3_GS_s0/actor_bestval.pt | s5 OFF | kappa_ref 23.9 | 8 starts per map | opponents 3
+
+map       L [m]  laps done  collisions  left track  rear out  lap frac  lap time
+f1         3.00       8/8         0/8         0/8       0/8      100 %    10.1 s
+f2         4.50       7/8         0/8         1/8       1/8       96 %    13.8 s
+f3         5.50       8/8         0/8         0/8       0/8      100 %    16.9 s
+f4         7.00       8/8         0/8         0/8       0/8      100 %    20.5 s
+f5         9.00       8/8         0/8         0/8       0/8      100 %    26.5 s
+f6        11.00       8/8         0/8         0/8       0/8      100 %    31.4 s
+f7        14.00       8/8         0/8         0/8       0/8      100 %    41.0 s
+f8        18.00       8/8         0/8         0/8       0/8      100 %    49.3 s
+
+mean lap fraction over these 8 maps: 99 %
+----- final run GS s0, opponent-free
+safety filter: off
+actor runs/gen3_GS_s0/actor_bestval.pt | s5 OFF | kappa_ref 23.9 | 8 starts per map | opponents 0
+
+map       L [m]  laps done  collisions  left track  rear out  lap frac  lap time
+f1         3.00       8/8         0/8         0/8       1/8      100 %     7.5 s
+f2         4.50       8/8         0/8         0/8       1/8      100 %    11.3 s
+f3         5.50       8/8         0/8         0/8       0/8      100 %    12.8 s
+f4         7.00       8/8         0/8         0/8       2/8      100 %    15.9 s
+f5         9.00       8/8         0/8         0/8       0/8      100 %    21.4 s
+f6        11.00       8/8         0/8         0/8       1/8      100 %    26.7 s
+f7        14.00       8/8         0/8         0/8       3/8      100 %    32.8 s
+f8        18.00       8/8         0/8         0/8       2/8      100 %    42.0 s
+
+mean lap fraction over these 8 maps: 100 %

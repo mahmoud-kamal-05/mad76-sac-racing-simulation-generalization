@@ -1,0 +1,45 @@
+----- No-Position + Random-Start + Multi-Map, seeds 0-2 (last), opponent-free
+safety filter: off
+actor runs/gen_B/actor_last.pt | s5 OFF | kappa_ref 23.9 | 8 starts per map | opponents 0
+
+map       L [m]  laps done  collisions  left track  rear out  lap frac  lap time
+f1         3.00       8/8         0/8         0/8       0/8      100 %     7.4 s
+f2         4.50       8/8         0/8         0/8       8/8      100 %    10.4 s
+f3         5.50       8/8         0/8         0/8       1/8      100 %    11.4 s
+f4         7.00       8/8         0/8         0/8       1/8      100 %    14.0 s
+f5         9.00       8/8         0/8         0/8       8/8      100 %    20.5 s
+f6        11.00       8/8         0/8         0/8       8/8      100 %    23.1 s
+f7        14.00       8/8         0/8         0/8       4/8      100 %    28.9 s
+f8        18.00       8/8         0/8         0/8       8/8      100 %    37.4 s
+
+mean lap fraction over these 8 maps: 100 %
+----- seed 1
+safety filter: off
+actor runs/gen_B_s1/actor_last.pt | s5 OFF | kappa_ref 23.9 | 8 starts per map | opponents 0
+
+map       L [m]  laps done  collisions  left track  rear out  lap frac  lap time
+f1         3.00       8/8         0/8         0/8       0/8      100 %     6.7 s
+f2         4.50       8/8         0/8         0/8       0/8      100 %     9.7 s
+f3         5.50       8/8         0/8         0/8       1/8      100 %    11.5 s
+f4         7.00       8/8         0/8         0/8       0/8      100 %    14.1 s
+f5         9.00       8/8         0/8         0/8       0/8      100 %    18.5 s
+f6        11.00       8/8         0/8         0/8       4/8      100 %    22.2 s
+f7        14.00       8/8         0/8         0/8       0/8      100 %    28.6 s
+f8        18.00       8/8         0/8         0/8       3/8      100 %    36.1 s
+
+mean lap fraction over these 8 maps: 100 %
+----- seed 2
+safety filter: off
+actor runs/gen_B_s2/actor_last.pt | s5 OFF | kappa_ref 23.9 | 8 starts per map | opponents 0
+
+map       L [m]  laps done  collisions  left track  rear out  lap frac  lap time
+f1         3.00       8/8         0/8         0/8       0/8      100 %     6.8 s
+f2         4.50       8/8         0/8         0/8       0/8      100 %     9.8 s
+f3         5.50       8/8         0/8         0/8       1/8      100 %    11.4 s
+f4         7.00       8/8         0/8         0/8       1/8      100 %    14.0 s
+f5         9.00       8/8         0/8         0/8       0/8      100 %    18.5 s
+f6        11.00       8/8         0/8         0/8       2/8      100 %    22.4 s
+f7        14.00       8/8         0/8         0/8       1/8      100 %    28.7 s
+f8        18.00       8/8         0/8         0/8       2/8      100 %    36.0 s
+
+mean lap fraction over these 8 maps: 100 %

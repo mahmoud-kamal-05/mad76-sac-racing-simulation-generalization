@@ -1,0 +1,45 @@
+----- Wide-Perception s1, three opponents, no filter
+safety filter: off
+actor runs/gen3_B_s1/actor_bestval.pt | s5 OFF | kappa_ref 23.9 | 8 starts per map | opponents 3
+
+map       L [m]  laps done  collisions  left track  rear out  lap frac  lap time
+f1         3.00       4/8         4/8         0/8       1/8       89 %     7.2 s
+f2         4.50       5/8         3/8         0/8       1/8       83 %    10.8 s
+f3         5.50       5/8         3/8         0/8       2/8       73 %    14.0 s
+f4         7.00       6/8         2/8         0/8       3/8       81 %    17.3 s
+f5         9.00       6/8         2/8         0/8       3/8       82 %    20.8 s
+f6        11.00       3/8         5/8         0/8       2/8       60 %    25.2 s
+f7        14.00       4/8         4/8         0/8       1/8       65 %    33.5 s
+f8        18.00       6/8         2/8         0/8       2/8       77 %    40.6 s
+
+mean lap fraction over these 8 maps: 76 %
+----- Wide-Perception s1, filter 7
+safety filter: on (version 7), headway 0.15 s, lateral 0.055 m, v_pass 0.2 m/s, horizon 4 + backup 12 steps, opponent lanes own
+actor runs/gen3_B_s1/actor_bestval.pt | s5 OFF | kappa_ref 23.9 | 8 starts per map | opponents 3
+
+map       L [m]  laps done  collisions  left track  rear out  lap frac  lap time
+f1         3.00       8/8         0/8         0/8       1/8      100 %     9.2 s
+f2         4.50       8/8         0/8         0/8       0/8      100 %    14.1 s
+f3         5.50       8/8         0/8         0/8       0/8      100 %    17.9 s
+f4         7.00       8/8         0/8         0/8       0/8      100 %    21.4 s
+f5         9.00       6/8         2/8         0/8       1/8       80 %    28.2 s
+f6        11.00       8/8         0/8         0/8       1/8      100 %    34.9 s
+f7        14.00       8/8         0/8         0/8       0/8      100 %    43.4 s
+f8        18.00       8/8         0/8         0/8       1/8      100 %    54.3 s
+
+mean lap fraction over these 8 maps: 98 %
+----- Wide-Perception s1, opponent-free
+safety filter: off
+actor runs/gen3_B_s1/actor_bestval.pt | s5 OFF | kappa_ref 23.9 | 8 starts per map | opponents 0
+
+map       L [m]  laps done  collisions  left track  rear out  lap frac  lap time
+f1         3.00       8/8         0/8         0/8       0/8      100 %     6.9 s
+f2         4.50       8/8         0/8         0/8       1/8      100 %    10.2 s
+f3         5.50       8/8         0/8         0/8       0/8      100 %    12.3 s
+f4         7.00       8/8         0/8         0/8       1/8      100 %    15.4 s
+f5         9.00       8/8         0/8         0/8       1/8      100 %    19.3 s
+f6        11.00       8/8         0/8         0/8       3/8      100 %    24.0 s
+f7        14.00       8/8         0/8         0/8       2/8      100 %    30.8 s
+f8        18.00       8/8         0/8         0/8       3/8      100 %    38.7 s
+
+mean lap fraction over these 8 maps: 100 %

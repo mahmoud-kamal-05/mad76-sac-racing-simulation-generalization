@@ -1,0 +1,45 @@
+----- Stage 2 attempt 5 s0, one opponent, no filter
+safety filter: off
+actor runs/gen2_v5/actor_bestval.pt | s5 OFF | kappa_ref 23.9 | 8 starts per map | opponents 1
+
+map       L [m]  laps done  collisions  left track  rear out  lap frac  lap time
+f1         3.00       8/8         0/8         0/8       1/8      100 %     6.7 s
+f2         4.50       7/8         1/8         0/8       2/8       91 %     9.9 s
+f3         5.50       8/8         0/8         0/8       0/8      100 %    11.7 s
+f4         7.00       8/8         0/8         0/8       0/8      100 %    14.2 s
+f5         9.00       8/8         0/8         0/8       0/8      100 %    18.4 s
+f6        11.00       7/8         1/8         0/8       0/8       89 %    22.5 s
+f7        14.00       8/8         0/8         0/8       0/8      100 %    29.1 s
+f8        18.00       8/8         0/8         0/8       6/8      100 %    36.0 s
+
+mean lap fraction over these 8 maps: 98 %
+----- Stage 2 attempt 5 s0, one opponent, filter 2
+safety filter: on (version 2), headway 0.3 s, lateral 0.055 m, t_act 0.8 s, clear 0.09 m
+actor runs/gen2_v5/actor_bestval.pt | s5 OFF | kappa_ref 23.9 | 8 starts per map | opponents 1
+
+map       L [m]  laps done  collisions  left track  rear out  lap frac  lap time
+f1         3.00       8/8         0/8         0/8       2/8      100 %     7.8 s
+f2         4.50       8/8         0/8         0/8       2/8      100 %    11.2 s
+f3         5.50       8/8         0/8         0/8       0/8      100 %    12.4 s
+f4         7.00       8/8         0/8         0/8       0/8      100 %    14.9 s
+f5         9.00       8/8         0/8         0/8       0/8      100 %    19.2 s
+f6        11.00       8/8         0/8         0/8       0/8      100 %    23.4 s
+f7        14.00       7/8         1/8         0/8       2/8       92 %    30.6 s
+f8        18.00       8/8         0/8         0/8       4/8      100 %    36.9 s
+
+mean lap fraction over these 8 maps: 99 %
+----- Stage 2 attempt 5 s0, opponent-free
+safety filter: off
+actor runs/gen2_v5/actor_bestval.pt | s5 OFF | kappa_ref 23.9 | 8 starts per map | opponents 0
+
+map       L [m]  laps done  collisions  left track  rear out  lap frac  lap time
+f1         3.00       8/8         0/8         0/8       0/8      100 %     6.6 s
+f2         4.50       8/8         0/8         0/8       0/8      100 %     9.8 s
+f3         5.50       8/8         0/8         0/8       0/8      100 %    11.5 s
+f4         7.00       8/8         0/8         0/8       0/8      100 %    14.0 s
+f5         9.00       8/8         0/8         0/8       0/8      100 %    18.3 s
+f6        11.00       8/8         0/8         0/8       1/8      100 %    22.3 s
+f7        14.00       8/8         0/8         0/8       0/8      100 %    29.0 s
+f8        18.00       8/8         0/8         0/8       5/8      100 %    35.9 s
+
+mean lap fraction over these 8 maps: 100 %
